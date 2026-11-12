@@ -3,59 +3,12 @@
 #include "crypto-suites/crypto-curve/curve.h"
 #include "multi-party-sig/mpc-flow/common/sid_maker.h"
 #include "multi-party-sig/multi-party-ecdsa/cmp/sign_key.h"
+#include "multi-party-sig/multi-party-ecdsa/cmp/util.h"
 #include "multi-party-sig/multi-party-ecdsa/cmp/aux_info_key_refresh/context.h"
 
 using safeheron::bignum::BN;
 using safeheron::mpc_flow::mpc_parallel_v2::MPCContext;
 using safeheron::mpc_flow::common::SIDMaker;
-
-static bool Ntilde_range_check(const safeheron::bignum::BN &N,
-                                 const safeheron::bignum::BN &s,
-                                 const safeheron::bignum::BN &t,
-                                 const safeheron::bignum::BN &p,
-                                 const safeheron::bignum::BN &q,
-                                 const safeheron::bignum::BN &alpha,
-                                 const safeheron::bignum::BN &beta) {
-    const uint32_t PRIME_BITS = 1024;
-    if (N <= 1 || N.BitLength() < 2046) {
-        return false;
-    }
-    if (s <= 1 || s >= N) {
-        return false;
-    }
-    if (t <= 1 || t >= N) {
-        return false;
-    }
-
-    if (!p.IsProbablyPrime() || !q.IsProbablyPrime()) {
-        return false;
-    }
-    safeheron::bignum::BN P = p * 2 + 1;
-    safeheron::bignum::BN Q = q * 2 + 1;
-    if (P.BitLength() < PRIME_BITS || Q.BitLength() < PRIME_BITS) {
-        return false;
-    }
-    if (!P.IsProbablyPrime() || !Q.IsProbablyPrime()) {
-        return false;
-    }
-    if (P * Q != N) {
-        return false;
-    }
-
-    if (alpha <= 1 || alpha >= N) {
-        return false;
-    }
-    if (beta <= 1 || beta >= N) {
-        return false;
-    }
-    if (alpha.InvM(p * q) != beta) {
-        return false;
-    }
-    if (s.PowM(alpha, N) != t) {
-        return false;
-    }
-    return true;
-}
 
 namespace safeheron {
 namespace multi_party_ecdsa{
@@ -126,6 +79,10 @@ bool Context::CreateContext(Context &ctx,
                    bool flag_update_minimal_key) {
 
     SignKey &sign_key = ctx.sign_key_;
+    // The context must be created for the parties of the minimal sign key.
+    bool ok = ((int)minimal_sign_key.n_parties_ == ctx.get_total_parties()) &&
+              (minimal_sign_key.n_parties_ == minimal_sign_key.remote_parties_.size() + 1);
+    if (!ok) return false;
     if(minimal_sign_key.X_.GetCurveType() == curve::CurveType::INVALID_CURVE) return false;
     const curve::Curve *curv = curve::GetCurveParam(minimal_sign_key.X_.GetCurveType());
     if(!curv) return false;
@@ -175,6 +132,10 @@ bool Context::CreateContext(Context &ctx,
                             const safeheron::bignum::BN &beta,
                             bool flag_update_minimal_key) {
     SignKey &sign_key = ctx.sign_key_;
+    // The context must be created for the parties of the minimal sign key.
+    bool ok = ((int)minimal_sign_key.n_parties_ == ctx.get_total_parties()) &&
+              (minimal_sign_key.n_parties_ == minimal_sign_key.remote_parties_.size() + 1);
+    if (!ok) return false;
     if(minimal_sign_key.X_.GetCurveType() == curve::CurveType::INVALID_CURVE) return false;
     const curve::Curve *curv = curve::GetCurveParam(minimal_sign_key.X_.GetCurveType());
     if(!curv) return false;

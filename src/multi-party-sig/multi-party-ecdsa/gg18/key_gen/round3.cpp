@@ -57,18 +57,30 @@ bool Round3::ReceiveVerify(const std::string &party_id) {
         return false;
     }
 
+    // Check that the points in the message are on the curve of this session. DLogProof::Verify rejects a g_r that is
+    // not on the curve of pk.
+    ok = bc_message_arr_[pos].pub_.GetCurveType() == ctx->curve_type_ &&
+         bc_message_arr_[pos].dlog_proof_x_.pk_.GetCurveType() == ctx->curve_type_;
+    if (!ok) {
+        ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__,
+                           "Point in message from party " + party_id + " is not on the curve of this session");
+        return false;
+    }
+
     ok = (bc_message_arr_[pos].pub_ == sign_key.X_);
     if (!ok) {
         ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__, "Different public extend key!");
         return false;
     }
 
+    bc_message_arr_[pos].dlog_proof_x_.SetSalt(ctx->remote_parties_[pos].proof_salt_);
     ok = bc_message_arr_[pos].dlog_proof_x_.Verify();
     if (!ok) {
         ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__, "Receive a differentr g^sign_key_share, or failed to verify schnorr proof of sign_key share!");
         return false;
     }
 
+    bc_message_arr_[pos].pail_proof_.SetSalt(ctx->remote_parties_[pos].proof_salt_);
     ok = bc_message_arr_[pos].pail_proof_.Verify(sign_key.remote_parties_[pos].pail_pub_.n());
     if (!ok) {
         ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__, "Failed to verify paillier proof!");

@@ -63,7 +63,14 @@ bool Round3::ComputeVerify() {
     }
     ctx->delta_ = delta;
 
+    // R = Gamma^(delta^-1) requires delta to be invertible.
+    if (delta.IsZero()) {
+        ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__, "Sum of delta_i is zero");
+        return false;
+    }
+
     ctx->local_party_.rand_num_for_proof_gamma_ = safeheron::rand::RandomBNLt(curv->n);
+    ctx->local_party_.dlog_proof_gamma_.SetSalt(ctx->local_party_.proof_salt_);
     ctx->local_party_.dlog_proof_gamma_.ProveWithREx(ctx->local_party_.gamma_, ctx->local_party_.rand_num_for_proof_gamma_, sign_key.X_.GetCurveType());
 
     return true;

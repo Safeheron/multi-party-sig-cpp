@@ -68,11 +68,6 @@ public:
     safeheron::bignum::BN F_ji;     // enc(beta; r)
     safeheron::bignum::BN F_hat_ji; // enc(beta; r_hat)
 
-    safeheron::bignum::BN recv_D_ij;
-    safeheron::bignum::BN recv_D_hat_ij;
-    safeheron::bignum::BN recv_F_ij;     // enc(beta; r)
-    safeheron::bignum::BN recv_F_hat_ij; // enc(beta; r_hat)
-
     safeheron::curve::CurvePoint Gamma_;
 
     // Paillier Key Pair

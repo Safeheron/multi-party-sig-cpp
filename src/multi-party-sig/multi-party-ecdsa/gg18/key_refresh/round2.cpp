@@ -42,13 +42,13 @@ bool Round2::ParseMsg(const std::string &p2p_msg, const std::string &bc_msg, con
 
     bool ok = bc_message_arr_[pos].FromBase64(bc_msg);
     if (!ok) {
-        ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__, "Failed to deserialize from base64(bc)!");
+        ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__, "Failed to deserialize bc_message from party " + party_id);
         return false;
     }
 
     ok = p2p_message_arr_[pos].FromBase64(p2p_msg);
     if (!ok) {
-        ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__, "Failed to deserialize from base64(p2p)!");
+        ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__, "Failed to deserialize p2p_message from party " + party_id);
         return false;
     }
 
@@ -65,6 +65,16 @@ bool Round2::ReceiveVerify(const std::string &party_id) {
     int pos = sign_key.get_remote_party_pos(party_id);
     if (pos == -1) {
         ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__, "Invalid party ID!");
+        return false;
+    }
+
+    // Check that every point in the message is on the curve of this session.
+    for (const auto &point : bc_message_arr_[pos].vs_) {
+        ok = ok && point.GetCurveType() == sign_key.X_.GetCurveType();
+    }
+    if (!ok) {
+        ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__,
+                           "Point in message from party " + party_id + " is not on the curve of this session");
         return false;
     }
 
@@ -108,9 +118,21 @@ bool Round2::ReceiveVerify(const std::string &party_id) {
         return false;
     }
 
+    // The constant term of the Feldman commitment vs must be the public share registered for the party before this
+    // refresh, times the Lagrange coefficient of the party. Round3 replaces the registered public shares only after
+    // this round. VerifyShare has ensured vs_.size() == threshold.
+    ok = bc_message_arr_[pos].vs_[0] == sign_key.remote_parties_[pos].g_x_ * ctx->local_party_.l_arr_[pos];
+    if (!ok) {
+        ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__,
+                           "Constant term of the Feldman commitment (vs) does not match the public share of party " +
+                           party_id);
+        return false;
+    }
+
     sign_key.remote_parties_[pos].N_tilde_ = bc_message_arr_[pos].N_tilde_;
     sign_key.remote_parties_[pos].h1_ = bc_message_arr_[pos].h1_;
     sign_key.remote_parties_[pos].h2_ = bc_message_arr_[pos].h2_;
+    bc_message_arr_[pos].dln_proof_1_.SetSalt(ctx->remote_parties_[pos].proof_salt_);
     ok = bc_message_arr_[pos].dln_proof_1_.Verify(bc_message_arr_[pos].N_tilde_,
                                                   bc_message_arr_[pos].h1_,
                                                   bc_message_arr_[pos].h2_);
@@ -118,6 +140,7 @@ bool Round2::ReceiveVerify(const std::string &party_id) {
         ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__, string("Failed to verify DLN proof(dln_proof_1_) from party :") + sign_key.remote_parties_[pos].party_id_);
         return false;
     }
+    bc_message_arr_[pos].dln_proof_2_.SetSalt(ctx->remote_parties_[pos].proof_salt_);
     ok = bc_message_arr_[pos].dln_proof_2_.Verify(bc_message_arr_[pos].N_tilde_,
                                                   bc_message_arr_[pos].h2_,
                                                   bc_message_arr_[pos].h1_);
@@ -147,9 +170,11 @@ bool Round2::ComputeVerify() {
     }
     ctx->local_party_.new_X_ = curv->g * ctx->local_party_.new_x_;
     ctx->local_party_.rand_num_for_schnorr_proof_ = safeheron::rand::RandomBNLt(curv->n);
+    ctx->local_party_.dlog_proof_x_.SetSalt(ctx->local_party_.proof_salt_);
     ctx->local_party_.dlog_proof_x_.ProveWithREx(ctx->local_party_.new_x_, ctx->local_party_.rand_num_for_schnorr_proof_, sign_key.X_.GetCurveType());
 
     // Paillier proof
+    ctx->local_party_.pail_proof_.SetSalt(ctx->local_party_.proof_salt_);
     ctx->local_party_.pail_proof_.Prove(sign_key.local_party_.pail_pub_.n(),
                                         sign_key.local_party_.pail_priv_.p(),
                                         sign_key.local_party_.pail_priv_.q());
@@ -162,6 +187,7 @@ bool Round2::ComputeVerify() {
                                                                          sign_key.remote_parties_[i].h2_);
         safeheron::zkp::no_small_factor_proof::NoSmallFactorStatement statement(sign_key.local_party_.pail_pub_.n(), 256, 512);
         safeheron::zkp::no_small_factor_proof::NoSmallFactorWitness witness(sign_key.local_party_.pail_priv_.p(), sign_key.local_party_.pail_priv_.q());
+        ctx->remote_parties_[i].nsf_proof_.SetSalt(ctx->local_party_.proof_salt_);
         ctx->remote_parties_[i].nsf_proof_.Prove(set_up, statement, witness);
     }
     return true;

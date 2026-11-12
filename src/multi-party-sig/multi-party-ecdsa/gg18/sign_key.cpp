@@ -84,6 +84,13 @@ bool SignKey::FromProtoObject(const safeheron::proto::multi_party_ecdsa::gg18::S
     ok = ok && !X_.IsInfinity();
     if (!ok) return false;
 
+    // The public shares must be on the curve of the public key.
+    ok = local_party_.g_x_.GetCurveType() == X_.GetCurveType();
+    for (const auto &remote_party : remote_parties_) {
+        ok = ok && remote_party.g_x_.GetCurveType() == X_.GetCurveType();
+    }
+    if (!ok) return false;
+
     return true;
 }
 

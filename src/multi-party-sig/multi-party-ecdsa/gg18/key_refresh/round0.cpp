@@ -4,6 +4,7 @@
 #include "crypto-suites/crypto-bn/rand.h"
 #include "multi-party-sig/multi-party-ecdsa/gg18/key_refresh/round0.h"
 #include "multi-party-sig/multi-party-ecdsa/gg18/key_refresh/context.h"
+#include "multi-party-sig/multi-party-ecdsa/common/proof_salt.h"
 
 using std::string;
 using std::vector;
@@ -27,6 +28,12 @@ bool Round0::ComputeVerify() {
     SignKey &sign_key = ctx->sign_key_;
     const Curve *curv = GetCurveParam(sign_key.X_.GetCurveType());
 
+    // Salts of the zero-knowledge proofs of the parties, bound to the session ID if it is set.
+    ctx->local_party_.proof_salt_ = MakeProofSalt(ctx->session_id_, sign_key.local_party_.party_id_);
+    for (size_t i = 0; i < ctx->remote_parties_.size(); ++i) {
+        ctx->remote_parties_[i].proof_salt_ = MakeProofSalt(ctx->session_id_, sign_key.remote_parties_[i].party_id_);
+    }
+
     // Compute w = x * lambda % q
     vector<BN> share_index_arr;
     for (size_t i = 0; i < ctx->remote_parties_.size(); ++i) {
@@ -49,18 +56,17 @@ bool Round0::ComputeVerify() {
                                                 ctx->local_party_.rand_num_arr_for_polynomial_coe_,
                                                 curv->n,
                                                 curv->g);
+    // Generate Paillier key pair
+    CreateKeyPair2048(sign_key.local_party_.pail_priv_, sign_key.local_party_.pail_pub_);
 
     // Generate (N_tilde, h1, h2)
     safeheron::zkp::dln_proof::GenerateN_tilde(sign_key.local_party_.N_tilde_,
-                    sign_key.local_party_.h1_,
-                    sign_key.local_party_.h2_,
-                    sign_key.local_party_.p_,
-                    sign_key.local_party_.q_,
-                    sign_key.local_party_.alpha_,
-                    sign_key.local_party_.beta_);
-
-    // Generate Paillier's Key Pair
-    CreateKeyPair2048(sign_key.local_party_.pail_priv_, sign_key.local_party_.pail_pub_);
+                                               sign_key.local_party_.h1_,
+                                               sign_key.local_party_.h2_,
+                                               sign_key.local_party_.p_,
+                                               sign_key.local_party_.q_,
+                                               sign_key.local_party_.alpha_,
+                                               sign_key.local_party_.beta_);
 
     // Commitment(VS || N_tilde || h1 || h2 || pail_pub)
     char blind_factor_buf[256];

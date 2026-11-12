@@ -2,6 +2,7 @@
 #include "crypto-suites/crypto-encode/base64.h"
 #include "crypto-suites/crypto-encode/hex.h"
 #include "multi-party-sig/multi-party-ecdsa/gg18/key_refresh/message.h"
+#include "multi-party-sig/multi-party-ecdsa/common/paillier_modulus.h"
 
 using std::string;
 using safeheron::bignum::BN;
@@ -60,6 +61,11 @@ bool Round1BCMessage::ToProtoObject(safeheron::proto::multi_party_ecdsa::gg18::k
 
 bool Round1BCMessage::FromProtoObject(const safeheron::proto::multi_party_ecdsa::gg18::key_refresh::Round1BCMessage &message) {
     bool ok = true;
+
+    // Check the length of the moduli before parsing them.
+    ok = message.n_tilde().size() <= MAX_PAILLIER_MODULUS_HEX_LEN &&
+         message.pail_pub().n().size() <= MAX_PAILLIER_MODULUS_HEX_LEN;
+    if (!ok) return false;
 
     for(int i = 0; i < message.vs_size(); ++i){
         CurvePoint point;

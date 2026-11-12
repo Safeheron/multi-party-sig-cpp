@@ -5,6 +5,8 @@
 #ifndef SAFEHERON_MPC_FLOW_MPC_PARALLEL_V2_MPC_ROUND_H
 #define SAFEHERON_MPC_FLOW_MPC_PARALLEL_V2_MPC_ROUND_H
 
+#include <cstdint>
+#include <set>
 #include <string>
 #include <vector>
 #include <cassert>
@@ -25,7 +27,6 @@ public:
     MPCRound(MessageType in_message_type, MessageType out_message_type): in_message_type_(in_message_type), out_message_type_(out_message_type){
         total_parties_ = 0;
         round_index_ = 0;
-        msg_count_ = 0;
         is_finished_ = false;
         is_initiated_ = false;
         ctx_ = nullptr;
@@ -48,6 +49,11 @@ public:
 
 private:
     void set_total_parties(int total) { total_parties_ = total; }
+
+    // Whether a message was received from every remote party.
+    bool AllMessagesReceived() const {
+        return received_party_id_set_.size() == static_cast<size_t>(total_parties_ - 1);
+    }
 
 public:
 
@@ -89,8 +95,8 @@ private:
     int total_parties_;
     // Round Index
     int round_index_;
-    // Count the messages received
-    int msg_count_;
+    // Remote parties whose message of the round was received
+    std::set<std::string> received_party_id_set_;
     // Current round was finished
     bool is_finished_;
 

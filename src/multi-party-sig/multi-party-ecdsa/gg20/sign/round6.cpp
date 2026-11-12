@@ -54,7 +54,8 @@ bool Round6::ReceiveVerify(const std::string &party_id) {
     Context *ctx = dynamic_cast<Context *>(this->get_mpc_context());
     const SignKey &sign_key = ctx->sign_key_;
 
-    const Curve * curv = GetCurveParam(sign_key.X_.GetCurveType());
+    const CurveType curve_type = sign_key.X_.GetCurveType();
+    const Curve * curv = GetCurveParam(curve_type);
 
     int pos = sign_key.get_remote_party_pos(party_id);
     if (pos == -1) {
@@ -62,17 +63,43 @@ bool Round6::ReceiveVerify(const std::string &party_id) {
         return false;
     }
 
+    // Check that every point in the message is on the curve of this session.
+    bool ok = bc_message_arr_[pos].S_.GetCurveType() == curve_type &&
+              bc_message_arr_[pos].heg_proof_.Alpha_.GetCurveType() == curve_type &&
+              bc_message_arr_[pos].heg_proof_.Beta_.GetCurveType() == curve_type;
+    if (!ok) {
+        ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__,
+                           "Point in message from party " + party_id + " is not on the curve of this session");
+        return false;
+    }
+
     HEGStatement_V3 statement(ctx->remote_parties_[pos].T_, curv->g, ctx->remote_parties_[pos].H_, bc_message_arr_[pos].S_, ctx->R_, curv->n);
-    bool ok = bc_message_arr_[pos].heg_proof_.Verify(statement);
+    bc_message_arr_[pos].heg_proof_.SetSalt(ctx->remote_parties_[pos].proof_salt_);
+    ok = bc_message_arr_[pos].heg_proof_.Verify(statement);
     if (!ok) {
         ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__, "Failed to verify heg proof!");
         return false;
     }
 
+    ctx->remote_parties_[pos].S_ = bc_message_arr_[pos].S_;
+
     return true;
 }
 
 bool Round6::ComputeVerify() {
+    Context *ctx = dynamic_cast<Context *>(this->get_mpc_context());
+    const SignKey &sign_key = ctx->sign_key_;
+
+    // The S_i of all parties must add up to the public key before the signature share is sent.
+    CurvePoint sum = ctx->local_party_.S_;
+    for (size_t i = 0; i < ctx->remote_parties_.size(); ++i) {
+        sum += ctx->remote_parties_[i].S_;
+    }
+    if (sum != sign_key.X_) {
+        ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__, "Failed: X != Prod(Si)!");
+        return false;
+    }
+
     return true;
 }
 

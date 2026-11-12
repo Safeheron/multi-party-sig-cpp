@@ -11,6 +11,16 @@
 
 /**
  * Key recovery protocol for threshold 2-3.
+ *
+ * Two parties i and j, each holding its key share, compute the key share of a third party k. Each of them outputs a
+ * partial share x_ki_, and the key share of k is the sum of the two partial shares.
+ *
+ * The protocol does not take the public key as input. When it finishes, X_ is the public key derived from the local
+ * key share and the public share reported by the remote party, and X_k_ is the public share of k derived from the
+ * partial shares. Before x_ki_ or X_k_ is used, the caller must check that X_ equals the known public key. k must
+ * check that the sum of the partial shares it receives matches its public share.
+ *
+ * As in any 2-of-3 scheme, k must not collude with i or j.
  */
 
 namespace safeheron {
@@ -63,13 +73,13 @@ public:
     //local secret key shard
     safeheron::bignum::BN x_i_;
 
-    //partial secret key shard of the recovered party
+    //partial secret key shard of the recovered party, to be used only after X_ is checked
     safeheron::bignum::BN x_ki_;
 
-    //public key shard of the recovered party
+    //public key shard of the recovered party, derived by the protocol, to be used only after X_ is checked
     safeheron::curve::CurvePoint X_k_;
 
-    //full public key
+    //full public key derived by the protocol, to be checked against the known public key
     safeheron::curve::CurvePoint X_;
 
     LocalTParty local_party_;

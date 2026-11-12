@@ -47,6 +47,9 @@ public:
     // DLN Proof
     zkp::dln_proof::DLNProof dln_proof1_;
     zkp::dln_proof::DLNProof dln_proof2_;
+
+    // Salt of the zero-knowledge proofs that the party makes in this session, see MakeProofSalt().
+    std::string proof_salt_;
 };
 
 class RemoteTParty {
@@ -59,6 +62,9 @@ public:
 
     // No small factor proof
     safeheron::zkp::no_small_factor_proof::NoSmallFactorProof nsf_proof_;
+
+    // Salt of the zero-knowledge proofs that the party makes in this session, see MakeProofSalt().
+    std::string proof_salt_;
 };
 
 }

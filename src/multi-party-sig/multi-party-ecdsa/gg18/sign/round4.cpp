@@ -57,7 +57,17 @@ bool Round4::ReceiveVerify(const std::string &party_id) {
         return false;
     }
 
-    bool ok = bc_message_arr_[pos].dlog_proof_gamma_.Verify();
+    // Check that Gamma_i is on the curve of this session. DLogProof::Verify rejects a g_r that is not on the curve of
+    // pk.
+    bool ok = bc_message_arr_[pos].dlog_proof_gamma_.pk_.GetCurveType() == sign_key.X_.GetCurveType();
+    if (!ok) {
+        ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__,
+                           "Point in message from party " + party_id + " is not on the curve of this session");
+        return false;
+    }
+
+    bc_message_arr_[pos].dlog_proof_gamma_.SetSalt(ctx->remote_parties_[pos].proof_salt_);
+    ok = bc_message_arr_[pos].dlog_proof_gamma_.Verify();
     if (!ok) {
         ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__, "Failed to verify schnorr proof of gamma!");
         return false;

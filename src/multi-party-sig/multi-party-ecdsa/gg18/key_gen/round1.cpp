@@ -35,7 +35,7 @@ bool Round1::ParseMsg(const std::string &p2p_msg, const std::string &bc_msg, con
 
     bool ok = bc_message_arr_[pos].FromBase64(bc_msg);
     if (!ok) {
-        ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__, "Failed to deserialize bc_message from base64!");
+        ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__, "Failed to deserialize bc_message from party " + party_id);
         return false;
     }
 
@@ -53,6 +53,7 @@ bool Round1::ReceiveVerify(const std::string &party_id) {
         return false;
     }
 
+    bc_message_arr_[pos].dln_proof_1_.SetSalt(ctx->remote_parties_[pos].proof_salt_);
     ok = bc_message_arr_[pos].dln_proof_1_.Verify(bc_message_arr_[pos].N_tilde_,
                                                bc_message_arr_[pos].h1_,
                                                bc_message_arr_[pos].h2_);
@@ -60,6 +61,7 @@ bool Round1::ReceiveVerify(const std::string &party_id) {
         ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__, string("Failed to verify DLN proof(dln_proof1_) from party :") + sign_key.remote_parties_[pos].party_id_);
         return false;
     }
+    bc_message_arr_[pos].dln_proof_2_.SetSalt(ctx->remote_parties_[pos].proof_salt_);
     ok = bc_message_arr_[pos].dln_proof_2_.Verify(bc_message_arr_[pos].N_tilde_,
                                                   bc_message_arr_[pos].h2_,
                                                   bc_message_arr_[pos].h1_);
@@ -128,6 +130,7 @@ bool Round1::ComputeVerify() {
                                                                          sign_key.remote_parties_[i].h2_);
         safeheron::zkp::no_small_factor_proof::NoSmallFactorStatement statement(sign_key.local_party_.pail_pub_.n(), 256, 512);
         safeheron::zkp::no_small_factor_proof::NoSmallFactorWitness witness(sign_key.local_party_.pail_priv_.p(), sign_key.local_party_.pail_priv_.q());
+        ctx->remote_parties_[i].nsf_proof_.SetSalt(ctx->local_party_.proof_salt_);
         ctx->remote_parties_[i].nsf_proof_.Prove(set_up, statement, witness);
     }
 

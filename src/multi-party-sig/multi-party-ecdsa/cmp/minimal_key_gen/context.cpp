@@ -1,3 +1,4 @@
+#include <set>
 #include <utility>
 #include "crypto-suites/crypto-bn/rand.h"
 #include "crypto-suites/crypto-curve/curve.h"
@@ -80,7 +81,16 @@ bool Context::CreateContext(Context &ctx,
     if(curv == nullptr) return false;
     ctx.curve_type_ = curve_type;
 
-    ok = (n_parties == remote_party_id_arr.size() + 1) && threshold <= n_parties;
+    ok = ((int)n_parties == ctx.get_total_parties()) &&
+         (n_parties == remote_party_id_arr.size() + 1) &&
+         (remote_party_index_arr.size() == remote_party_id_arr.size()) &&
+         2 <= threshold && threshold <= n_parties;
+    if (!ok) return false;
+
+    // Party ids must be distinct, the local one included.
+    std::set<std::string> party_id_set(remote_party_id_arr.begin(), remote_party_id_arr.end());
+    party_id_set.insert(local_party_id);
+    ok = (party_id_set.size() == n_parties);
     if (!ok) return false;
 
     // Global parameters
@@ -105,9 +115,6 @@ bool Context::CreateContext(Context &ctx,
     }
 
     // Construct an ordered party index array
-    std::vector<safeheron::bignum::BN> t_party_index_arr(remote_party_index_arr);
-    t_party_index_arr.push_back(index);
-    std::sort(t_party_index_arr.begin(), t_party_index_arr.end());
     ctx.ComputeSID(sid);
 
     return true;
@@ -122,6 +129,7 @@ bool Context::CreateContext(Context &ctx,
                             const std::vector<std::string> &remote_party_id_arr,
                             const std::string &sid) {
     const curve::Curve *curv = curve::GetCurveParam(curve_type);
+    if (curv == nullptr) return false;
     // Sample x in Zq
     const safeheron::bignum::BN x = safeheron::rand::RandomBNLt(curv->n);
     return CreateContext(ctx, curve_type, threshold, n_parties, x, index, local_party_id, remote_party_index_arr, remote_party_id_arr, sid);

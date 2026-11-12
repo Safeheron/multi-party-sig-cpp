@@ -88,6 +88,7 @@ bool Round1::ReceiveVerify(const std::string &party_id) {
                                        sign_key.remote_parties_[pos].pail_pub_.n(),
                                        sign_key.remote_parties_[pos].pail_pub_.n_sqr(),
                                        curv->n);
+    p2p_message_arr_[pos].alice_proof_.SetSalt(ctx->remote_parties_[pos].proof_salt_);
     bool ok = p2p_message_arr_[pos].alice_proof_.Verify(setup, statement);
     if (!ok) {
         ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__, "Failed to verify the 'alice_range_proof1_'!");
@@ -138,6 +139,7 @@ bool Round1::ComputeVerify() {
         PailAffRangeWitness witness_1(ctx->local_party_.gamma_,
                                       ctx->remote_parties_[i].beta_tag_for_mta_k_gamma_msg_b_,
                                       ctx->remote_parties_[i].r_for_pail_for_mta_k_gamma_msg_b_);
+        ctx->remote_parties_[i].bob_proof_1_.SetSalt(ctx->local_party_.proof_salt_);
         ctx->remote_parties_[i].bob_proof_1_.Prove(setup_1, statement_1, witness_1);
 
         // Mta(k, w) step 2
@@ -168,6 +170,7 @@ bool Round1::ComputeVerify() {
         PailAffGroupEleRangeWitness_V1 witness_2(ctx->local_party_.w_,
                                       ctx->remote_parties_[i].beta_tag_for_mta_k_w_msg_b_,
                                       ctx->remote_parties_[i].r_for_pail_for_mta_k_w_msg_b_);
+        ctx->remote_parties_[i].bob_proof_2_.SetSalt(ctx->local_party_.proof_salt_);
         ctx->remote_parties_[i].bob_proof_2_.Prove(setup_2, statement_2, witness_2);
     }
 

@@ -1,4 +1,5 @@
 #include <cstdio>
+#include "multi-party-sig/multi-party-ecdsa/common/paillier_modulus.h"
 #include "crypto-suites/crypto-commitment/commitment.h"
 #include "crypto-suites/crypto-hash/safe_hash256.h"
 #include "crypto-suites/crypto-encode/hex.h"
@@ -7,10 +8,8 @@
 
 using std::string;
 using safeheron::hash::CSafeHash256;
-using safeheron::sss::Polynomial;
 using safeheron::bignum::BN;
 using safeheron::curve::CurveType;
-using safeheron::curve::CurvePoint;
 using safeheron::curve::Curve;
 using safeheron::zkp::pail::PailProof;
 
@@ -57,9 +56,37 @@ bool Round2::ReceiveVerify(const std::string &party_id) {
         return false;
     }
 
+    // Check the bit length of the moduli in the message before any work on them.
+    ok = bc_message_arr_[pos].N_.BitLength() <= MAX_PAILLIER_MODULUS_BITS;
+    if (!ok) {
+        ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__,
+                           "Modulus in message from party " + party_id + " is longer than " +
+                           std::to_string(MAX_PAILLIER_MODULUS_BITS) + " bits");
+        return false;
+    }
+
     ok = compare_bytes(ctx->ssid_, bc_message_arr_[pos].ssid_) == 0;
     if(!ok){
         ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__, "Failed in compare_bytes(ctx->ssid_, bc_message_arr_[pos].ssid_) == 0");
+        return false;
+    }
+
+    // Check that every point in the message is on the curve of this session.
+    const CurveType curve_type = ctx->GetCurrentCurveType();
+    ok = bc_message_arr_[pos].Y_.GetCurveType() == curve_type &&
+         bc_message_arr_[pos].B_.GetCurveType() == curve_type;
+    for (const auto &item : bc_message_arr_[pos].map_party_id_X_) {
+        ok = ok && item.second.GetCurveType() == curve_type;
+    }
+    for (const auto &c_m : bc_message_arr_[pos].c_) {
+        ok = ok && c_m.GetCurveType() == curve_type;
+    }
+    for (const auto &item : bc_message_arr_[pos].map_party_id_A_) {
+        ok = ok && item.second.GetCurveType() == curve_type;
+    }
+    if (!ok) {
+        ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__,
+                           "Point in message from party " + party_id + " is not on the curve of this session");
         return false;
     }
 
@@ -152,22 +179,49 @@ bool Round2::ReceiveVerify(const std::string &party_id) {
         return false;
     }
 
-    std::vector<BN> share_index_arr;
-    for (size_t i = 0; i < ctx->remote_parties_.size(); ++i) {
-        share_index_arr.push_back(sign_key.remote_parties_[i].index_);
-    }
-    share_index_arr.push_back(sign_key.local_party_.index_);
-
-    std::vector<BN> l_arr;
-    Polynomial::GetLArray(l_arr, BN::ZERO, share_index_arr, curv->n);
-
-    CurvePoint ExpectedX = bc_message_arr_[pos].map_party_id_X_.at(sign_key.local_party_.party_id_) * l_arr.back();
-    for(size_t i = 0; i < sign_key.remote_parties_.size(); ++i) {
-        ExpectedX += bc_message_arr_[pos].map_party_id_X_.at(sign_key.remote_parties_[i].party_id_) * l_arr[i];
-    }
-    ok = (ExpectedX == curv->g * BN(0));
+    // The commitment must have exactly `threshold` coefficients, namely the dealt polynomial has degree t-1.
+    ok = bc_message_arr_[pos].c_.size() == sign_key.threshold_;
     if (!ok) {
-        ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__, "ok = (ExpectedX == curv->g * BN(0)");
+        ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__,
+                           "Feldman commitment from party " + party_id + " has " +
+                           std::to_string(bc_message_arr_[pos].c_.size()) + " coefficients, expected " +
+                           std::to_string(sign_key.threshold_));
+        return false;
+    }
+
+    // A key refresh shares 0, so the commitment must commit to 0: c_[0] must be the identity element.
+    ok = !bc_message_arr_[pos].c_.empty() && bc_message_arr_[pos].c_[0].IsInfinity();
+    if (!ok) {
+        ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__,
+                           "Feldman commitment from party " + party_id +
+                           " does not commit to 0: c_[0] is not the identity element");
+        return false;
+    }
+
+    // Check the public share of every party against the Feldman commitment, rather than trusting the claimed map:
+    //   X_jk == Sum_m{c_m * index_k^m}
+    // The local party is included: its secret share is checked against the commitment only in round 3.
+    const auto verify_public_share = [&](const std::string &share_party_id, const BN &share_index) -> bool {
+        if (VerifyPublicShareAgainstCommitment(bc_message_arr_[pos].map_party_id_X_, bc_message_arr_[pos].c_,
+                                               sign_key.threshold_, share_party_id, share_index, curv)) {
+            return true;
+        }
+        ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__,
+                           "Missing or inconsistent public share of party " + share_party_id +
+                           " in map_party_id_X_ from party " + party_id + ": X_jk != Sum_m{c_m * index_k^m}");
+        return false;
+    };
+    if (!verify_public_share(sign_key.local_party_.party_id_, sign_key.local_party_.index_)) return false;
+    for (const auto &remote_party : sign_key.remote_parties_) {
+        if (!verify_public_share(remote_party.party_id_, remote_party.index_)) return false;
+    }
+
+    // Round 3 checks the proof psi_ij against the commitment A the sender made for the local party.
+    ok = bc_message_arr_[pos].map_party_id_A_.count(sign_key.local_party_.party_id_) == 1;
+    if (!ok) {
+        ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__,
+                           "map_party_id_A_ from party " + party_id + " has no entry for the local party " +
+                           sign_key.local_party_.party_id_);
         return false;
     }
 

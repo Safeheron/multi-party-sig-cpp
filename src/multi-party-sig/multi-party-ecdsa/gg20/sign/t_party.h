@@ -54,6 +54,9 @@ public:
     safeheron::bignum::BN sig_share_;
 
     LocalTParty() {}
+
+    // Salt of the zero-knowledge proofs that the party makes in this session, see MakeProofSalt().
+    std::string proof_salt_;
 };
 
 class RemoteTParty {
@@ -101,6 +104,9 @@ public:
     safeheron::curve::CurvePoint S_; // Si = R^sigma
 
     RemoteTParty() {}
+
+    // Salt of the zero-knowledge proofs that the party makes in this session, see MakeProofSalt().
+    std::string proof_salt_;
 };
 
 }

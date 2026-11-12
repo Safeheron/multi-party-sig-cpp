@@ -61,6 +61,16 @@ bool Round3::ReceiveVerify(const std::string &party_id) {
         return false;
     }
 
+    // Check that the points in the message are on the curve of this session.
+    const CurveType curve_type = ctx->GetCurrentCurveType();
+    ok = bc_message_arr_[pos].psi_.A_.GetCurveType() == curve_type &&
+         bc_message_arr_[pos].phi_.A_.GetCurveType() == curve_type;
+    if(!ok){
+        ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__,
+                           "Point in message from party " + party_id + " is not on the curve of this session");
+        return false;
+    }
+
     ok = (bc_message_arr_[pos].psi_.A_ == ctx->remote_parties_[pos].A_);
     if (!ok) {
         ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__, "Failed in (message_arr_[pos].psi_.A_ == ctx->remote_parties_[pos].A_)");
@@ -106,7 +116,7 @@ bool Round3::ComputeVerify() {
     share_index_arr.push_back(minimal_sign_key.local_party_.index_);
 
     vector<BN> l_arr;
-    Polynomial::GetLArray(l_arr, BN::ZERO, share_index_arr, curv->n);
+    Polynomial::GetLArray(l_arr, BN(0), share_index_arr, curv->n);
 
     CurvePoint X_star = minimal_sign_key.local_party_.X_ * l_arr.back();
     for (size_t j = 0; j < minimal_sign_key.remote_parties_.size(); ++j) {

@@ -24,8 +24,17 @@ bool Round3::ParseMsg(const std::string &p2p_msg, const std::string &bc_msg, con
 bool Round3::ReceiveVerify(const std::string &party_id) {
     Context *ctx = dynamic_cast<Context *>(this->get_mpc_context());
 
+    // Check that every point in the message is on the curve of this session.
+    bool ok = p2p_message_.X_ki_.GetCurveType() == ctx->curve_type_ &&
+              p2p_message_.psi_.A_.GetCurveType() == ctx->curve_type_;
+    if (!ok) {
+        ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__,
+                           "Point in message from party " + party_id + " is not on the curve of this session");
+        return false;
+    }
+
     // \mathcal{M}(Verify, \Pi^{log}, (X_{k,j}), \psi_{j}) = 1
-    bool ok = p2p_message_.psi_.Verify(p2p_message_.X_ki_);
+    ok = p2p_message_.psi_.Verify(p2p_message_.X_ki_);
     if (!ok) {
         ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__, "Failed in bc_message_.psi_.Verify(bc_message_.S_i_)");
         return false;

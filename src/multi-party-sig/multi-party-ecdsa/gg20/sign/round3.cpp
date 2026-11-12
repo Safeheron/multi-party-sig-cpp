@@ -56,8 +56,18 @@ bool Round3::ReceiveVerify(const std::string &party_id) {
 
     int pos = sign_key.get_remote_party_pos(party_id);
 
+    // Check that T_i and H_i are on the curve of this session.
+    bool ok = bc_message_arr_[pos].T_.GetCurveType() == sign_key.X_.GetCurveType() &&
+              bc_message_arr_[pos].H_.GetCurveType() == sign_key.X_.GetCurveType();
+    if (!ok) {
+        ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__,
+                           "Point in message from party " + party_id + " is not on the curve of this session");
+        return false;
+    }
+
     PedersenStatement pedersen_statement(curv->g, bc_message_arr_[pos].H_, bc_message_arr_[pos].T_);
-    bool ok = bc_message_arr_[pos].pedersen_proof_.Verify(pedersen_statement);
+    bc_message_arr_[pos].pedersen_proof_.SetSalt(ctx->remote_parties_[pos].proof_salt_);
+    ok = bc_message_arr_[pos].pedersen_proof_.Verify(pedersen_statement);
     if (!ok) {
         ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__, "Failed to verify the 'pedersen_proof_'!");
         return false;
@@ -83,6 +93,12 @@ bool Round3::ComputeVerify() {
         delta = (delta +  ctx->remote_parties_[i].delta_) % curv->n;
     }
     ctx->delta_ = delta;
+
+    // R = Gamma^(delta^-1) requires delta to be invertible.
+    if (delta.IsZero()) {
+        ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__, "Sum of delta_i is zero");
+        return false;
+    }
 
     return true;
 }

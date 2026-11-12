@@ -4,6 +4,7 @@
 #include "crypto-suites/crypto-encode/hex.h"
 #include "crypto-suites/crypto-sss/vsss.h"
 #include "multi-party-sig/multi-party-ecdsa/cmp/sign_key.h"
+#include "multi-party-sig/multi-party-ecdsa/cmp/minimal_sign_key.h"
 
 using std::string;
 using std::vector;
@@ -112,7 +113,7 @@ bool SignKey::ValidityTest() const {
     share_index_arr.push_back(local_party_.index_);
 
     vector<BN> l_arr;
-    Polynomial::GetLArray(l_arr, BN::ZERO, share_index_arr, secp256k1->n);
+    Polynomial::GetLArray(l_arr, BN(0), share_index_arr, secp256k1->n);
 
     CurvePoint pub = local_party_.X_ * l_arr[share_index_arr.size() - 1];
     for (size_t i = 0; i < remote_parties_.size(); ++i) {
@@ -175,6 +176,33 @@ bool TheClass::FromJsonString(const string &json_str) {
     if (!stat.ok()) return false;
 
     return FromProtoObject(proto_object);
+}
+
+std::string SignKey::ToMinimalSignKeyBase64() {
+    safeheron::multi_party_ecdsa::cmp::MinimalSignKey minimal_sign_key;
+    minimal_sign_key.workspace_id_ = workspace_id_;
+    minimal_sign_key.rid_ = rid_;
+    minimal_sign_key.n_parties_ = n_parties_;
+    minimal_sign_key.threshold_ = threshold_;
+
+    minimal_sign_key.local_party_.party_id_ = local_party_.party_id_;
+    minimal_sign_key.local_party_.index_ = local_party_.index_;
+    minimal_sign_key.local_party_.x_ = local_party_.x_;
+    minimal_sign_key.local_party_.X_ = local_party_.X_;
+
+    for (size_t i = 0; i < remote_parties_.size(); ++i) {
+        minimal_sign_key.remote_parties_.push_back(MinimalRemoteParty());
+        minimal_sign_key.remote_parties_[i].party_id_ = remote_parties_[i].party_id_;
+        minimal_sign_key.remote_parties_[i].index_ = remote_parties_[i].index_;
+        minimal_sign_key.remote_parties_[i].X_ = remote_parties_[i].X_;
+    }
+
+    minimal_sign_key.X_ = X_;
+
+    std::string base64;
+    minimal_sign_key.ToBase64(base64);
+
+    return base64;
 }
 
 }

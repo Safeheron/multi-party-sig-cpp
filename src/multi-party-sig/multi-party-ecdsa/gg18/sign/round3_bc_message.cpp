@@ -37,7 +37,6 @@ bool Round3BCMessage::FromProtoObject(const safeheron::proto::multi_party_ecdsa:
     blind_factor_ = BN::FromHexStr(message.blind_factor());
 
     ok = dlog_proof_gamma_.FromProtoObject(message.dlog_proof_gamma_());
-    ok = ok && dlog_proof_gamma_.Verify();
     if (!ok) return false;
 
     return true;

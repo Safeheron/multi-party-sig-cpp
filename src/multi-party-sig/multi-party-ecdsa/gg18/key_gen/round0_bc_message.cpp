@@ -1,6 +1,7 @@
 #include <google/protobuf/util/json_util.h>
 #include "crypto-suites/crypto-encode/base64.h"
 #include "multi-party-sig/multi-party-ecdsa/gg18/key_gen/message.h"
+#include "multi-party-sig/multi-party-ecdsa/common/paillier_modulus.h"
 
 using std::string;
 using safeheron::bignum::BN;
@@ -55,6 +56,11 @@ bool Round0BCMessage::ToProtoObject(safeheron::proto::multi_party_ecdsa::gg18::k
 
 bool Round0BCMessage::FromProtoObject(const safeheron::proto::multi_party_ecdsa::gg18::key_gen::Round0BCMessage &message) {
     bool ok = true;
+
+    // Check the length of the moduli before parsing them.
+    ok = message.n_tilde().size() <= MAX_PAILLIER_MODULUS_HEX_LEN &&
+         message.pail_pub().n().size() <= MAX_PAILLIER_MODULUS_HEX_LEN;
+    if (!ok) return false;
 
     kgc_y_ = BN::FromHexStr(message.kgc_y());
     if (kgc_y_ == 0) return false;

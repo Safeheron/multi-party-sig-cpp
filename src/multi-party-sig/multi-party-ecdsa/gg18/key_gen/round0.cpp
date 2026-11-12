@@ -2,6 +2,7 @@
 #include "crypto-suites/crypto-bn/rand.h"
 #include "multi-party-sig/multi-party-ecdsa/gg18/key_gen/round0.h"
 #include "multi-party-sig/multi-party-ecdsa/gg18/key_gen/context.h"
+#include "multi-party-sig/multi-party-ecdsa/common/proof_salt.h"
 
 using std::string;
 
@@ -14,6 +15,12 @@ bool Round0::ComputeVerify() {
     Context *ctx = dynamic_cast<Context *>(this->get_mpc_context());
     SignKey &sign_key = ctx->sign_key_;
     const curve::Curve *curv = curve::GetCurveParam(ctx->curve_type_);
+
+    // Salts of the zero-knowledge proofs of the parties, bound to the session ID if it is set.
+    ctx->local_party_.proof_salt_ = MakeProofSalt(ctx->session_id_, sign_key.local_party_.party_id_);
+    for (size_t i = 0; i < ctx->remote_parties_.size(); ++i) {
+        ctx->remote_parties_[i].proof_salt_ = MakeProofSalt(ctx->session_id_, sign_key.remote_parties_[i].party_id_);
+    }
 
     // Sample u \in Z_q
     ctx->local_party_.u_ = safeheron::rand::RandomBNLt(curv->n);
@@ -37,12 +44,14 @@ bool Round0::ComputeVerify() {
                                                sign_key.local_party_.alpha_,
                                                sign_key.local_party_.beta_);
     // DLN Proof
+    ctx->local_party_.dln_proof1_.SetSalt(ctx->local_party_.proof_salt_);
     ctx->local_party_.dln_proof1_.Prove(sign_key.local_party_.N_tilde_,
                                         sign_key.local_party_.h1_,
                                         sign_key.local_party_.h2_,
                                         sign_key.local_party_.p_,
                                         sign_key.local_party_.q_,
                                         sign_key.local_party_.alpha_);
+    ctx->local_party_.dln_proof2_.SetSalt(ctx->local_party_.proof_salt_);
     ctx->local_party_.dln_proof2_.Prove(sign_key.local_party_.N_tilde_,
                                         sign_key.local_party_.h2_,
                                         sign_key.local_party_.h1_,

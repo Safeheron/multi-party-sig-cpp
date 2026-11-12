@@ -54,12 +54,23 @@ bool Round3::ReceiveVerify(const std::string &party_id) {
         ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__, "Invalid party ID!");
         return false;
     }
-    bool ok = p2p_message_arr_[pos].dlog_proof_x_.Verify();
+    // Check that the new public share in the message is on the curve of this session. DLogProof::Verify rejects a g_r
+    // that is not on the curve of pk.
+    bool ok = p2p_message_arr_[pos].dlog_proof_x_.pk_.GetCurveType() == sign_key.X_.GetCurveType();
+    if (!ok) {
+        ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__,
+                           "Point in message from party " + party_id + " is not on the curve of this session");
+        return false;
+    }
+
+    p2p_message_arr_[pos].dlog_proof_x_.SetSalt(ctx->remote_parties_[pos].proof_salt_);
+    ok = p2p_message_arr_[pos].dlog_proof_x_.Verify();
     if (!ok) {
         ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__, "Failed to verify commitment of schnorr proof of hd_sign key share!");
         return false;
     }
 
+    p2p_message_arr_[pos].pail_proof_.SetSalt(ctx->remote_parties_[pos].proof_salt_);
     ok = p2p_message_arr_[pos].pail_proof_.Verify(sign_key.remote_parties_[pos].pail_pub_.n());
     if (!ok) {
         ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__, "Failed to verify paillier proof!");
@@ -70,6 +81,7 @@ bool Round3::ReceiveVerify(const std::string &party_id) {
                                                                      sign_key.local_party_.h1_,
                                                                      sign_key.local_party_.h2_);
     safeheron::zkp::no_small_factor_proof::NoSmallFactorStatement statement(sign_key.remote_parties_[pos].pail_pub_.n(), 256, 512);
+    p2p_message_arr_[pos].nsf_proof_.SetSalt(ctx->remote_parties_[pos].proof_salt_);
     ok = p2p_message_arr_[pos].nsf_proof_.Verify(set_up, statement);
     if (!ok) {
         ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__, "ok = message_arr_[pos].nsf_proof_.Verify(set_up, statement)");

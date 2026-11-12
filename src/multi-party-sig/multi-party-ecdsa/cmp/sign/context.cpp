@@ -3,7 +3,6 @@
 #include <utility>
 #include "crypto-suites/crypto-bn/bn.h"
 #include "crypto-suites/crypto-bn/rand.h"
-#include "crypto-suites/exception/safeheron_exceptions.h"
 #include "crypto-suites/crypto-encode/hex.h"
 #include "crypto-suites/crypto-sss/polynomial.h"
 #include "multi-party-sig/mpc-flow/common/sid_maker.h"
@@ -14,7 +13,6 @@ using std::vector;
 using safeheron::bignum::BN;
 using safeheron::sss::Polynomial;
 using safeheron::multi_party_ecdsa::cmp::SignKey;
-using safeheron::exception::LocatedException;
 using safeheron::mpc_flow::common::SIDMaker;
 
 static BN POW2_256 = BN(1) << 256;
@@ -51,14 +49,9 @@ Context::Context(const Context &ctx): MPCContext(ctx){
     s_ = ctx.s_;
     v_ = ctx.v_;
 
-    proof_in_pre_sign_phase_ = ctx.proof_in_pre_sign_phase_;
-    proof_in_sign_phase_ = ctx.proof_in_sign_phase_;;
-
     // culprit
     identify_culprit_ = ctx.identify_culprit_;
     identify_round_index_ = ctx.identify_round_index_;
-    identify_need_proof_in_pre_sign_phase_ = ctx.identify_need_proof_in_pre_sign_phase_;
-    identify_need_proof_in_sign_phase_ = ctx.identify_need_proof_in_sign_phase_;
     // End Assignments.
 
     BindAllRounds();
@@ -91,14 +84,9 @@ Context &Context::operator=(const Context &ctx){
     s_ = ctx.s_;
     v_ = ctx.v_;
 
-    proof_in_pre_sign_phase_ = ctx.proof_in_pre_sign_phase_;
-    proof_in_sign_phase_ = ctx.proof_in_sign_phase_;;
-
     // culprit
     identify_culprit_ = ctx.identify_culprit_;
     identify_round_index_ = ctx.identify_round_index_;
-    identify_need_proof_in_pre_sign_phase_ = ctx.identify_need_proof_in_pre_sign_phase_;
-    identify_need_proof_in_sign_phase_ = ctx.identify_need_proof_in_sign_phase_;
     // End Assignments.
 
     BindAllRounds();
@@ -120,7 +108,7 @@ static void PreprocessSignKey(SignKey &sign_key){
     const safeheron::curve::Curve * curv = safeheron::curve::GetCurveParam(sign_key.X_.GetCurveType());
 
     vector<BN> l_arr;
-    Polynomial::GetLArray(l_arr, BN::ZERO, share_index_arr, curv->n);
+    Polynomial::GetLArray(l_arr, BN(0), share_index_arr, curv->n);
     // Compute:
     // - the additive key shard pair (x_i, X_i) where X_i = g * x_i for local party
     // - and additive public key shards for remote parties.
@@ -141,7 +129,9 @@ bool Context::CreateContext(Context &ctx,
     SignKey &sign_key = ctx.sign_key_;
     ok = sign_key.FromBase64(sign_key_base64);
     if (!ok) return false;
-    ok = ((int)sign_key.n_parties_ == ctx.get_total_parties());
+    // The context must be created for the parties of the sign key.
+    ok = ((int)sign_key.n_parties_ == ctx.get_total_parties()) &&
+         (sign_key.n_parties_ == sign_key.remote_parties_.size() + 1);
     if (!ok) return false;
 
     // Preprocessing to generate additive shards
@@ -177,128 +167,6 @@ void Context::BindAllRounds() {
     AddRound(&round2_);
     AddRound(&round3_);
     AddRound(&round4_);
-}
-
-bool Context::IsValidPartyID(const std::string& party_id)  const{
-    if(sign_key_.local_party_.party_id_ == party_id) return true;
-    int pos = sign_key_.get_remote_party_pos(party_id);
-    return (pos != -1);
-}
-
-std::string Context::GetSSIDIndex(const std::string& party_id) const{
-    if(sign_key_.local_party_.party_id_ == party_id) {
-        return local_party_.ssid_index_;
-    }
-    int pos = sign_key_.get_remote_party_pos(party_id);
-    if(pos != -1) return remote_parties_[pos].ssid_index_;
-    throw LocatedException(__FILE__, __LINE__, __FUNCTION__, -1, ("Invalid party_id: " + party_id).c_str());;
-}
-
-
-const safeheron::pail::PailPubKey& Context::GetPailPub(const std::string& party_id)  const{
-    if(sign_key_.local_party_.party_id_ == party_id) {
-        return local_party_.pail_pub_;
-    }
-    int pos = sign_key_.get_remote_party_pos(party_id);
-    if(pos != -1) return remote_parties_[pos].pail_pub_;
-    throw LocatedException(__FILE__, __LINE__, __FUNCTION__, -1, ("Invalid party_id: " + party_id).c_str());;
-}
-
-const safeheron::bignum::BN& Context::GetK(const std::string& party_id)  const{
-    if(sign_key_.local_party_.party_id_ == party_id) {
-        return local_party_.K_;
-    }
-    int pos = sign_key_.get_remote_party_pos(party_id);
-    if(pos != -1) return remote_parties_[pos].K_;
-    throw LocatedException(__FILE__, __LINE__, __FUNCTION__, -1, ("Invalid party_id: " + party_id).c_str());;
-}
-
-const safeheron::bignum::BN& Context::GetG(const std::string& party_id)  const{
-    if(sign_key_.local_party_.party_id_ == party_id) {
-        return local_party_.G_;
-    }
-    int pos = sign_key_.get_remote_party_pos(party_id);
-    if(pos != -1) return remote_parties_[pos].G_;
-    throw LocatedException(__FILE__, __LINE__, __FUNCTION__, -1, ("Invalid party_id: " + party_id).c_str());;
-}
-
-const safeheron::bignum::BN& Context::GetDelta(const std::string& party_id)  const{
-    if(sign_key_.local_party_.party_id_ == party_id) {
-        return local_party_.delta_;
-    }
-    int pos = sign_key_.get_remote_party_pos(party_id);
-    if(pos != -1) return remote_parties_[pos].delta_;
-    throw LocatedException(__FILE__, __LINE__, __FUNCTION__, -1, ("Invalid party_id: " + party_id).c_str());;
-}
-
-const safeheron::bignum::BN& Context::GetSigma(const std::string& party_id)  const{
-    if(sign_key_.local_party_.party_id_ == party_id) {
-        return local_party_.sigma_;
-    }
-    int pos = sign_key_.get_remote_party_pos(party_id);
-    if(pos != -1) return remote_parties_[pos].sigma_;
-    throw LocatedException(__FILE__, __LINE__, __FUNCTION__, -1, ("Invalid party_id: " + party_id).c_str());;
-}
-
-const safeheron::curve::CurvePoint& Context::GetGamma(const std::string& party_id)  const{
-    if(sign_key_.local_party_.party_id_ == party_id) {
-        return local_party_.Gamma_;
-    }
-    int pos = sign_key_.get_remote_party_pos(party_id);
-    if(pos != -1) return remote_parties_[pos].Gamma_;
-    throw LocatedException(__FILE__, __LINE__, __FUNCTION__, -1, ("Invalid party_id: " + party_id).c_str());;
-}
-
-const safeheron::curve::CurvePoint& Context::GetX(const std::string& party_id)  const{
-    if(sign_key_.local_party_.party_id_ == party_id) {
-        return sign_key_.local_party_.X_;
-    }
-    int pos = sign_key_.get_remote_party_pos(party_id);
-    if(pos != -1) return sign_key_.remote_parties_[pos].X_;
-    throw LocatedException(__FILE__, __LINE__, __FUNCTION__, -1, ("Invalid party_id: " + party_id).c_str());;
-}
-
-const safeheron::bignum::BN& Context::GetN(const std::string& party_id)  const{
-    if(sign_key_.local_party_.party_id_ == party_id) {
-        return sign_key_.local_party_.N_;
-    }
-    int pos = sign_key_.get_remote_party_pos(party_id);
-    if(pos != -1) return sign_key_.remote_parties_[pos].N_;
-    throw LocatedException(__FILE__, __LINE__, __FUNCTION__, -1, ("Invalid party_id: " + party_id).c_str());;
-}
-
-const safeheron::bignum::BN& Context::GetS(const std::string& party_id)  const{
-    if(sign_key_.local_party_.party_id_ == party_id) {
-        return sign_key_.local_party_.s_;
-    }
-    int pos = sign_key_.get_remote_party_pos(party_id);
-    if(pos != -1) return sign_key_.remote_parties_[pos].s_;
-    throw LocatedException(__FILE__, __LINE__, __FUNCTION__, -1, ("Invalid party_id: " + party_id).c_str());;
-}
-
-const safeheron::bignum::BN& Context::GetT(const std::string& party_id)  const{
-    if(sign_key_.local_party_.party_id_ == party_id) {
-        return sign_key_.local_party_.t_;
-    }
-    int pos = sign_key_.get_remote_party_pos(party_id);
-    if(pos != -1) return sign_key_.remote_parties_[pos].t_;
-    throw LocatedException(__FILE__, __LINE__, __FUNCTION__, -1, ("Invalid party_id: " + party_id).c_str());;
-}
-
-void Context::ExportDF(std::map<std::string, std::map<std::string,safeheron::bignum::BN>> &all_D,
-                       std::map<std::string, std::map<std::string,safeheron::bignum::BN>> &all_F) const{
-    for(size_t j = 0; j < sign_key_.remote_parties_.size(); ++j){
-        all_D[sign_key_.local_party_.party_id_][sign_key_.remote_parties_[j].party_id_] = remote_parties_[j].D_ji;
-        all_F[sign_key_.local_party_.party_id_][sign_key_.remote_parties_[j].party_id_] = remote_parties_[j].F_ji;
-    }
-}
-
-void Context::ExportD_hat_F_hat(std::map<std::string, std::map<std::string,safeheron::bignum::BN>> &all_D_hat,
-                                std::map<std::string, std::map<std::string,safeheron::bignum::BN>> &all_F_hat) const{
-    for(size_t j = 0; j < sign_key_.remote_parties_.size(); ++j){
-        all_D_hat[sign_key_.local_party_.party_id_][sign_key_.remote_parties_[j].party_id_] = remote_parties_[j].D_hat_ji;
-        all_F_hat[sign_key_.local_party_.party_id_][sign_key_.remote_parties_[j].party_id_] = remote_parties_[j].F_hat_ji;
-    }
 }
 
 void Context::ComputeSSID(const std::string &sid){

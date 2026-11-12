@@ -28,6 +28,7 @@ Context::Context(const Context &ctx): MPCContext(ctx){
     round3_ = ctx.round3_;
 
     X_ = ctx.X_;
+    session_id_ = ctx.session_id_;
     // End Assignments.
 
     BindAllRounds();
@@ -51,6 +52,7 @@ Context &Context::operator=(const Context &ctx){
     round3_ = ctx.round3_;
 
     X_ = ctx.X_;
+    session_id_ = ctx.session_id_;
     // End Assignments.
 
     BindAllRounds();
