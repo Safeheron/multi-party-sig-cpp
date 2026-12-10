@@ -13,7 +13,7 @@ bool Round1_6::ParseMsg(const std::string &p2p_msg, const std::string &bc_msg, c
     if (ctx->get_cur_round() < ctx->minimal_key_gen_ctx_.get_total_rounds()) {
         ok = ctx->minimal_key_gen_ctx_.PushMessage(p2p_msg, bc_msg, party_id, ctx->get_cur_round() - 1);
         if (!ok) {
-            err_info = safeheron::multi_party_ecdsa::cmp::get_err_info(ctx);
+            err_info = safeheron::multi_party_ecdsa::cmp::get_err_info(&ctx->minimal_key_gen_ctx_);
             err_info += make_error_msg(1, __FILE__, __LINE__, __FUNCTION__,
                                        "ctx->minimal_key_gen_ctx_.PushMessage(p2p_msg, bc_msg, party_id, ctx->get_cur_round() - 1) failed.");
             ctx->PushErrorCode(1, err_info);
@@ -45,7 +45,7 @@ bool Round1_6::ParseMsg(const std::string &p2p_msg, const std::string &bc_msg, c
             }
             ok = ctx->aux_info_key_refresh_ctx_.PushMessage();
             if (!ok) {
-                err_info = safeheron::multi_party_ecdsa::cmp::get_err_info(ctx);
+                err_info = safeheron::multi_party_ecdsa::cmp::get_err_info(&ctx->aux_info_key_refresh_ctx_);
                 err_info += make_error_msg(1, __FILE__, __LINE__, __FUNCTION__,
                                            "ctx->aux_info_key_refresh_ctx_.PushMessage() failed.");
                 ctx->PushErrorCode(1, err_info);
@@ -56,7 +56,7 @@ bool Round1_6::ParseMsg(const std::string &p2p_msg, const std::string &bc_msg, c
         ok = ctx->aux_info_key_refresh_ctx_.PushMessage(p2p_msg, bc_msg, party_id, ctx->get_cur_round() -
                                                                                    ctx->minimal_key_gen_ctx_.get_total_rounds());
         if (!ok) {
-            err_info = safeheron::multi_party_ecdsa::cmp::get_err_info(ctx);
+            err_info = safeheron::multi_party_ecdsa::cmp::get_err_info(&ctx->aux_info_key_refresh_ctx_);
             err_info += make_error_msg(1, __FILE__, __LINE__, __FUNCTION__,
                                        "ctx->aux_info_key_refresh_ctx_.PushMessage(p2p_msg, bc_msg, party_id, ctx->get_cur_round() - ctx->minimal_key_gen_ctx_.get_total_rounds()) failed.");
             ctx->PushErrorCode(1, err_info);
@@ -71,9 +71,21 @@ bool Round1_6::MakeMessage(std::vector <std::string> &out_p2p_msg_arr, std::stri
                            std::vector <std::string> &out_des_arr) const {
     Context *ctx = dynamic_cast<Context *>(this->get_mpc_context());
     if (ctx->get_cur_round() < ctx->minimal_key_gen_ctx_.get_total_rounds() - 1) {
-        ctx->minimal_key_gen_ctx_.PopMessages(out_p2p_msg_arr, out_bc_msg, out_des_arr);
+        bool ok = ctx->minimal_key_gen_ctx_.PopMessages(out_p2p_msg_arr, out_bc_msg, out_des_arr);
+        if (!ok) {
+            // Error information from the sub-protocol
+            ctx->PushErrorCode(1, safeheron::multi_party_ecdsa::cmp::get_err_info(&ctx->minimal_key_gen_ctx_));
+            ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__, "ctx->minimal_key_gen_ctx_.PopMessages() failed.");
+            return false;
+        }
     } else if (ctx->get_cur_round() < ctx->get_total_rounds() - 1) {
-        ctx->aux_info_key_refresh_ctx_.PopMessages(out_p2p_msg_arr, out_bc_msg, out_des_arr);
+        bool ok = ctx->aux_info_key_refresh_ctx_.PopMessages(out_p2p_msg_arr, out_bc_msg, out_des_arr);
+        if (!ok) {
+            // Error information from the sub-protocol
+            ctx->PushErrorCode(1, safeheron::multi_party_ecdsa::cmp::get_err_info(&ctx->aux_info_key_refresh_ctx_));
+            ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__, "ctx->aux_info_key_refresh_ctx_.PopMessages() failed.");
+            return false;
+        }
     } else {
         ctx->sign_key_ = ctx->aux_info_key_refresh_ctx_.sign_key_;
     }

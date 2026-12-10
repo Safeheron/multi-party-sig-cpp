@@ -16,6 +16,7 @@ Context::Context(const Context &ctx): MPCContext(ctx){
     x_i_ = ctx.x_i_;
     x_ki_ = ctx.x_ki_;
     X_k_ = ctx.X_k_;
+    X_ = ctx.X_;
     local_party_ = ctx.local_party_;
     remote_party_ = ctx.remote_party_;
     round0_ = ctx.round0_;
@@ -39,6 +40,7 @@ Context &Context::operator=(const Context &ctx){
     x_i_ = ctx.x_i_;
     x_ki_ = ctx.x_ki_;
     X_k_ = ctx.X_k_;
+    X_ = ctx.X_;
     local_party_ = ctx.local_party_;
     remote_party_ = ctx.remote_party_;
     round0_ = ctx.round0_;
@@ -67,7 +69,7 @@ bool Context::CreateContext(Context &ctx,
     if (!curv) return false;
     ctx.curve_type_ = curve_type;
 
-    if (x >= curv->n || x <= safeheron::bignum::BN::ZERO) return false;
+    if (x >= curv->n || x <= safeheron::bignum::BN(0)) return false;
     ctx.x_i_ = x;
     ctx.local_party_.X_i_ = curv->g * ctx.x_i_;
 
@@ -83,17 +85,17 @@ bool Context::CreateContext(Context &ctx,
     if (!ok) return false;
 
     // Compute lambda of all parties
-    safeheron::sss::Polynomial::GetLArray(ctx.local_party_.l_arr_i_j_k_, safeheron::bignum::BN::ZERO, index_arr, curv->n);
+    safeheron::sss::Polynomial::GetLArray(ctx.local_party_.l_arr_i_j_k_, safeheron::bignum::BN(0), index_arr, curv->n);
 
     index_arr.clear();
     index_arr.push_back(ctx.local_party_.i_);
     index_arr.push_back(ctx.local_party_.j_);
-    safeheron::sss::Polynomial::GetLArray(ctx.local_party_.l_arr_i_j_, safeheron::bignum::BN::ZERO, index_arr, curv->n);
+    safeheron::sss::Polynomial::GetLArray(ctx.local_party_.l_arr_i_j_, safeheron::bignum::BN(0), index_arr, curv->n);
 
     index_arr.clear();
     index_arr.push_back(ctx.local_party_.i_);
     index_arr.push_back(ctx.local_party_.k_);
-    safeheron::sss::Polynomial::GetLArray(ctx.local_party_.l_arr_i_k_, safeheron::bignum::BN::ZERO, index_arr, curv->n);
+    safeheron::sss::Polynomial::GetLArray(ctx.local_party_.l_arr_i_k_, safeheron::bignum::BN(0), index_arr, curv->n);
 
     ctx.remote_party_.party_id_ = remote_party_id;
 

@@ -62,6 +62,17 @@ bool Round2::ReceiveVerify(const std::string &party_id) {
         return false;
     }
 
+    // Check that every point in the message is on the curve of this session.
+    ok = bc_message_arr_[pos].kgd_y_.point_.GetCurveType() == ctx->curve_type_;
+    for (const auto &point : bc_message_arr_[pos].vs_) {
+        ok = ok && point.GetCurveType() == ctx->curve_type_;
+    }
+    if (!ok) {
+        ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__,
+                           "Point in message from party " + party_id + " is not on the curve of this session");
+        return false;
+    }
+
     BN commitment = safeheron::commitment::CreateComWithBlind(bc_message_arr_[pos].kgd_y_.point_,
                                                               bc_message_arr_[pos].kgd_y_.blind_factor_);
     ok = (commitment == ctx->remote_parties_[pos].kgc_y_);
@@ -75,10 +86,21 @@ bool Round2::ReceiveVerify(const std::string &party_id) {
         return false;
     }
 
+    // The constant term of the Feldman commitment vs must be the committed y.
+    // VerifyShare has ensured vs_.size() == threshold.
+    ok = bc_message_arr_[pos].vs_[0] == bc_message_arr_[pos].kgd_y_.point_;
+    if (!ok) {
+        ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__,
+                           "Constant term of the Feldman commitment (vs) does not match the committed y of party " +
+                           party_id);
+        return false;
+    }
+
     safeheron::zkp::no_small_factor_proof::NoSmallFactorSetUp set_up(sign_key.local_party_.N_tilde_,
                                                                      sign_key.local_party_.h1_,
                                                                      sign_key.local_party_.h2_);
     safeheron::zkp::no_small_factor_proof::NoSmallFactorStatement statement(sign_key.remote_parties_[pos].pail_pub_.n(), 256, 512);
+    p2p_message_arr_[pos].nsf_proof_.SetSalt(ctx->remote_parties_[pos].proof_salt_);
     ok = p2p_message_arr_[pos].nsf_proof_.Verify(set_up, statement);
     if (!ok) {
         ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__, "ok = message_arr_[pos].nsf_proof_.Verify(set_up, statement)");
@@ -120,9 +142,11 @@ bool Round2::ComputeVerify() {
 
     // Schnorr Non-interactive Zero-Knowledge Proof
     ctx->local_party_.rand_num_for_schnorr_proof_ = safeheron::rand::RandomBNLt(curv->n);
+    ctx->local_party_.dlog_proof_x_.SetSalt(ctx->local_party_.proof_salt_);
     ctx->local_party_.dlog_proof_x_.ProveWithREx(sign_key.local_party_.x_, ctx->local_party_.rand_num_for_schnorr_proof_, ctx->curve_type_);
 
     // Paillier proof
+    ctx->local_party_.pail_proof_.SetSalt(ctx->local_party_.proof_salt_);
     ctx->local_party_.pail_proof_.Prove(sign_key.local_party_.pail_pub_.n(),
                                         sign_key.local_party_.pail_priv_.p(),
                                         sign_key.local_party_.pail_priv_.q());

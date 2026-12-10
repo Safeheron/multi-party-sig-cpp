@@ -34,7 +34,19 @@ bool Round2::ReceiveVerify(const std::string &party_id) {
         return false;
     }
 
-    bool ok = p2p_message_.phi_.Verify(p2p_message_.X_);
+    // Check that every point in the message is on the curve of this session.
+    bool ok = p2p_message_.X_.GetCurveType() == ctx->curve_type_ &&
+              p2p_message_.A_.GetCurveType() == ctx->curve_type_ &&
+              p2p_message_.R_.GetCurveType() == ctx->curve_type_ &&
+              p2p_message_.T_.GetCurveType() == ctx->curve_type_ &&
+              p2p_message_.phi_.A_.GetCurveType() == ctx->curve_type_;
+    if (!ok) {
+        ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__,
+                           "Point in message from party " + party_id + " is not on the curve of this session");
+        return false;
+    }
+
+    ok = p2p_message_.phi_.Verify(p2p_message_.X_);
     if (!ok) {
         ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__, "Failed in bc_message_.phi_.Verify(ctx->remote_parties_.X_)");
         return false;

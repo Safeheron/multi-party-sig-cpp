@@ -64,8 +64,16 @@ bool Round4::ReceiveVerify(const std::string &party_id) {
         return false;
     }
 
+    // Check that Gamma_i is on the curve of this session.
+    bool ok = bc_message_arr_[pos].Gamma_.GetCurveType() == sign_key.X_.GetCurveType();
+    if (!ok) {
+        ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__,
+                           "Point in message from party " + party_id + " is not on the curve of this session");
+        return false;
+    }
+
     BN commitment = safeheron::commitment::CreateComWithBlind(bc_message_arr_[pos].Gamma_, bc_message_arr_[pos].blind_factor_);
-    bool ok = (commitment == ctx->remote_parties_[pos].com_Gamma_);
+    ok = (commitment == ctx->remote_parties_[pos].com_Gamma_);
     if (!ok) {
         ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__, "Failed to verify commitment of g^gamma!");
         return false;
@@ -113,6 +121,7 @@ bool Round4::ComputeVerify() {
                                                 R,
                                                 256, 512);
         PailEncGroupEleRangeWitness witness(ctx->local_party_.k_, ctx->local_party_.r_for_pail_for_mta_msg_a_);
+        ctx->remote_parties_[i].pail_enc_group_ele_range_proof_.SetSalt(ctx->local_party_.proof_salt_);
         ctx->remote_parties_[i].pail_enc_group_ele_range_proof_.Prove(setup, statement, witness);
     }
 

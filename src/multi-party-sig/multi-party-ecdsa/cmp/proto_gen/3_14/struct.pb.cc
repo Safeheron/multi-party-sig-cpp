@@ -37,6 +37,10 @@ class SignKeyDefaultTypeInternal {
  public:
   ::PROTOBUF_NAMESPACE_ID::internal::ExplicitlyConstructed<SignKey> _instance;
 } _SignKey_default_instance_;
+class PreparedKeyGenDataDefaultTypeInternal {
+ public:
+  ::PROTOBUF_NAMESPACE_ID::internal::ExplicitlyConstructed<PreparedKeyGenData> _instance;
+} _PreparedKeyGenData_default_instance_;
 }  // namespace cmp
 }  // namespace multi_party_ecdsa
 }  // namespace proto
@@ -84,6 +88,19 @@ static void InitDefaultsscc_info_Party_cmp_2fstruct_2eproto() {
     {{ATOMIC_VAR_INIT(::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase::kUninitialized), 1, 0, InitDefaultsscc_info_Party_cmp_2fstruct_2eproto}, {
       &scc_info_CurvePoint_curve_5fpoint_2eproto.base,}};
 
+static void InitDefaultsscc_info_PreparedKeyGenData_cmp_2fstruct_2eproto() {
+  GOOGLE_PROTOBUF_VERIFY_VERSION;
+
+  {
+    void* ptr = &::safeheron::proto::multi_party_ecdsa::cmp::_PreparedKeyGenData_default_instance_;
+    new (ptr) ::safeheron::proto::multi_party_ecdsa::cmp::PreparedKeyGenData();
+    ::PROTOBUF_NAMESPACE_ID::internal::OnShutdownDestroyMessage(ptr);
+  }
+}
+
+::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_PreparedKeyGenData_cmp_2fstruct_2eproto =
+    {{ATOMIC_VAR_INIT(::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase::kUninitialized), 0, 0, InitDefaultsscc_info_PreparedKeyGenData_cmp_2fstruct_2eproto}, {}};
+
 static void InitDefaultsscc_info_SignKey_cmp_2fstruct_2eproto() {
   GOOGLE_PROTOBUF_VERIFY_VERSION;
 
@@ -99,7 +116,7 @@ static void InitDefaultsscc_info_SignKey_cmp_2fstruct_2eproto() {
       &scc_info_Party_cmp_2fstruct_2eproto.base,
       &scc_info_CurvePoint_curve_5fpoint_2eproto.base,}};
 
-static ::PROTOBUF_NAMESPACE_ID::Metadata file_level_metadata_cmp_2fstruct_2eproto[4];
+static ::PROTOBUF_NAMESPACE_ID::Metadata file_level_metadata_cmp_2fstruct_2eproto[5];
 static constexpr ::PROTOBUF_NAMESPACE_ID::EnumDescriptor const** file_level_enum_descriptors_cmp_2fstruct_2eproto = nullptr;
 static constexpr ::PROTOBUF_NAMESPACE_ID::ServiceDescriptor const** file_level_service_descriptors_cmp_2fstruct_2eproto = nullptr;
 
@@ -154,12 +171,25 @@ const ::PROTOBUF_NAMESPACE_ID::uint32 TableStruct_cmp_2fstruct_2eproto::offsets[
   PROTOBUF_FIELD_OFFSET(::safeheron::proto::multi_party_ecdsa::cmp::SignKey, remote_parties_),
   PROTOBUF_FIELD_OFFSET(::safeheron::proto::multi_party_ecdsa::cmp::SignKey, g_x_),
   PROTOBUF_FIELD_OFFSET(::safeheron::proto::multi_party_ecdsa::cmp::SignKey, rid_),
+  ~0u,  // no _has_bits_
+  PROTOBUF_FIELD_OFFSET(::safeheron::proto::multi_party_ecdsa::cmp::PreparedKeyGenData, _internal_metadata_),
+  ~0u,  // no _extensions_
+  ~0u,  // no _oneof_case_
+  ~0u,  // no _weak_field_map_
+  PROTOBUF_FIELD_OFFSET(::safeheron::proto::multi_party_ecdsa::cmp::PreparedKeyGenData, n_),
+  PROTOBUF_FIELD_OFFSET(::safeheron::proto::multi_party_ecdsa::cmp::PreparedKeyGenData, s_),
+  PROTOBUF_FIELD_OFFSET(::safeheron::proto::multi_party_ecdsa::cmp::PreparedKeyGenData, t_),
+  PROTOBUF_FIELD_OFFSET(::safeheron::proto::multi_party_ecdsa::cmp::PreparedKeyGenData, p_),
+  PROTOBUF_FIELD_OFFSET(::safeheron::proto::multi_party_ecdsa::cmp::PreparedKeyGenData, q_),
+  PROTOBUF_FIELD_OFFSET(::safeheron::proto::multi_party_ecdsa::cmp::PreparedKeyGenData, alpha_),
+  PROTOBUF_FIELD_OFFSET(::safeheron::proto::multi_party_ecdsa::cmp::PreparedKeyGenData, beta_),
 };
 static const ::PROTOBUF_NAMESPACE_ID::internal::MigrationSchema schemas[] PROTOBUF_SECTION_VARIABLE(protodesc_cold) = {
   { 0, -1, sizeof(::safeheron::proto::multi_party_ecdsa::cmp::MinimalParty)},
   { 9, -1, sizeof(::safeheron::proto::multi_party_ecdsa::cmp::MinimalSignKey)},
   { 21, -1, sizeof(::safeheron::proto::multi_party_ecdsa::cmp::Party)},
   { 38, -1, sizeof(::safeheron::proto::multi_party_ecdsa::cmp::SignKey)},
+  { 50, -1, sizeof(::safeheron::proto::multi_party_ecdsa::cmp::PreparedKeyGenData)},
 };
 
 static ::PROTOBUF_NAMESPACE_ID::Message const * const file_default_instances[] = {
@@ -167,6 +197,7 @@ static ::PROTOBUF_NAMESPACE_ID::Message const * const file_default_instances[] =
   reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::safeheron::proto::multi_party_ecdsa::cmp::_MinimalSignKey_default_instance_),
   reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::safeheron::proto::multi_party_ecdsa::cmp::_Party_default_instance_),
   reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::safeheron::proto::multi_party_ecdsa::cmp::_SignKey_default_instance_),
+  reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::safeheron::proto::multi_party_ecdsa::cmp::_PreparedKeyGenData_default_instance_),
 };
 
 const char descriptor_table_protodef_cmp_2fstruct_2eproto[] PROTOBUF_SECTION_VARIABLE(protodesc_cold) =
@@ -193,23 +224,27 @@ const char descriptor_table_protodef_cmp_2fstruct_2eproto[] PROTOBUF_SECTION_VAR
   "ti_party_ecdsa.cmp.Party\022D\n\016remote_parti"
   "es\030\005 \003(\0132,.safeheron.proto.multi_party_e"
   "cdsa.cmp.Party\022(\n\003g_x\030\006 \001(\0132\033.safeheron."
-  "proto.CurvePoint\022\013\n\003rid\030\007 \001(\tb\006proto3"
+  "proto.CurvePoint\022\013\n\003rid\030\007 \001(\t\"h\n\022Prepare"
+  "dKeyGenData\022\t\n\001N\030\001 \001(\t\022\t\n\001s\030\002 \001(\t\022\t\n\001t\030\003"
+  " \001(\t\022\t\n\001p\030\004 \001(\t\022\t\n\001q\030\005 \001(\t\022\r\n\005alpha\030\006 \001("
+  "\t\022\014\n\004beta\030\007 \001(\tb\006proto3"
   ;
 static const ::PROTOBUF_NAMESPACE_ID::internal::DescriptorTable*const descriptor_table_cmp_2fstruct_2eproto_deps[1] = {
   &::descriptor_table_curve_5fpoint_2eproto,
 };
-static ::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase*const descriptor_table_cmp_2fstruct_2eproto_sccs[4] = {
+static ::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase*const descriptor_table_cmp_2fstruct_2eproto_sccs[5] = {
   &scc_info_MinimalParty_cmp_2fstruct_2eproto.base,
   &scc_info_MinimalSignKey_cmp_2fstruct_2eproto.base,
   &scc_info_Party_cmp_2fstruct_2eproto.base,
+  &scc_info_PreparedKeyGenData_cmp_2fstruct_2eproto.base,
   &scc_info_SignKey_cmp_2fstruct_2eproto.base,
 };
 static ::PROTOBUF_NAMESPACE_ID::internal::once_flag descriptor_table_cmp_2fstruct_2eproto_once;
 const ::PROTOBUF_NAMESPACE_ID::internal::DescriptorTable descriptor_table_cmp_2fstruct_2eproto = {
-  false, false, descriptor_table_protodef_cmp_2fstruct_2eproto, "cmp/struct.proto", 957,
-  &descriptor_table_cmp_2fstruct_2eproto_once, descriptor_table_cmp_2fstruct_2eproto_sccs, descriptor_table_cmp_2fstruct_2eproto_deps, 4, 1,
+  false, false, descriptor_table_protodef_cmp_2fstruct_2eproto, "cmp/struct.proto", 1063,
+  &descriptor_table_cmp_2fstruct_2eproto_once, descriptor_table_cmp_2fstruct_2eproto_sccs, descriptor_table_cmp_2fstruct_2eproto_deps, 5, 1,
   schemas, file_default_instances, TableStruct_cmp_2fstruct_2eproto::offsets,
-  file_level_metadata_cmp_2fstruct_2eproto, 4, file_level_enum_descriptors_cmp_2fstruct_2eproto, file_level_service_descriptors_cmp_2fstruct_2eproto,
+  file_level_metadata_cmp_2fstruct_2eproto, 5, file_level_enum_descriptors_cmp_2fstruct_2eproto, file_level_service_descriptors_cmp_2fstruct_2eproto,
 };
 
 // Force running AddDescriptors() at dynamic initialization time.
@@ -2047,6 +2082,440 @@ void SignKey::InternalSwap(SignKey* other) {
 }
 
 
+// ===================================================================
+
+class PreparedKeyGenData::_Internal {
+ public:
+};
+
+PreparedKeyGenData::PreparedKeyGenData(::PROTOBUF_NAMESPACE_ID::Arena* arena)
+  : ::PROTOBUF_NAMESPACE_ID::Message(arena) {
+  SharedCtor();
+  RegisterArenaDtor(arena);
+  // @@protoc_insertion_point(arena_constructor:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData)
+}
+PreparedKeyGenData::PreparedKeyGenData(const PreparedKeyGenData& from)
+  : ::PROTOBUF_NAMESPACE_ID::Message() {
+  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
+  n_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  if (!from._internal_n().empty()) {
+    n_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, from._internal_n(), 
+      GetArena());
+  }
+  s_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  if (!from._internal_s().empty()) {
+    s_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, from._internal_s(), 
+      GetArena());
+  }
+  t_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  if (!from._internal_t().empty()) {
+    t_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, from._internal_t(), 
+      GetArena());
+  }
+  p_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  if (!from._internal_p().empty()) {
+    p_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, from._internal_p(), 
+      GetArena());
+  }
+  q_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  if (!from._internal_q().empty()) {
+    q_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, from._internal_q(), 
+      GetArena());
+  }
+  alpha_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  if (!from._internal_alpha().empty()) {
+    alpha_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, from._internal_alpha(), 
+      GetArena());
+  }
+  beta_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  if (!from._internal_beta().empty()) {
+    beta_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, from._internal_beta(), 
+      GetArena());
+  }
+  // @@protoc_insertion_point(copy_constructor:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData)
+}
+
+void PreparedKeyGenData::SharedCtor() {
+  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&scc_info_PreparedKeyGenData_cmp_2fstruct_2eproto.base);
+  n_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  s_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  t_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  p_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  q_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  alpha_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  beta_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+}
+
+PreparedKeyGenData::~PreparedKeyGenData() {
+  // @@protoc_insertion_point(destructor:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData)
+  SharedDtor();
+  _internal_metadata_.Delete<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+}
+
+void PreparedKeyGenData::SharedDtor() {
+  GOOGLE_DCHECK(GetArena() == nullptr);
+  n_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  s_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  t_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  p_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  q_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  alpha_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  beta_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+}
+
+void PreparedKeyGenData::ArenaDtor(void* object) {
+  PreparedKeyGenData* _this = reinterpret_cast< PreparedKeyGenData* >(object);
+  (void)_this;
+}
+void PreparedKeyGenData::RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena*) {
+}
+void PreparedKeyGenData::SetCachedSize(int size) const {
+  _cached_size_.Set(size);
+}
+const PreparedKeyGenData& PreparedKeyGenData::default_instance() {
+  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&::scc_info_PreparedKeyGenData_cmp_2fstruct_2eproto.base);
+  return *internal_default_instance();
+}
+
+
+void PreparedKeyGenData::Clear() {
+// @@protoc_insertion_point(message_clear_start:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData)
+  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  n_.ClearToEmpty();
+  s_.ClearToEmpty();
+  t_.ClearToEmpty();
+  p_.ClearToEmpty();
+  q_.ClearToEmpty();
+  alpha_.ClearToEmpty();
+  beta_.ClearToEmpty();
+  _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+}
+
+const char* PreparedKeyGenData::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) {
+#define CHK_(x) if (PROTOBUF_PREDICT_FALSE(!(x))) goto failure
+  while (!ctx->Done(&ptr)) {
+    ::PROTOBUF_NAMESPACE_ID::uint32 tag;
+    ptr = ::PROTOBUF_NAMESPACE_ID::internal::ReadTag(ptr, &tag);
+    CHK_(ptr);
+    switch (tag >> 3) {
+      // string N = 1;
+      case 1:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 10)) {
+          auto str = _internal_mutable_n();
+          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
+          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.N"));
+          CHK_(ptr);
+        } else goto handle_unusual;
+        continue;
+      // string s = 2;
+      case 2:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 18)) {
+          auto str = _internal_mutable_s();
+          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
+          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.s"));
+          CHK_(ptr);
+        } else goto handle_unusual;
+        continue;
+      // string t = 3;
+      case 3:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 26)) {
+          auto str = _internal_mutable_t();
+          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
+          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.t"));
+          CHK_(ptr);
+        } else goto handle_unusual;
+        continue;
+      // string p = 4;
+      case 4:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 34)) {
+          auto str = _internal_mutable_p();
+          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
+          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.p"));
+          CHK_(ptr);
+        } else goto handle_unusual;
+        continue;
+      // string q = 5;
+      case 5:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 42)) {
+          auto str = _internal_mutable_q();
+          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
+          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.q"));
+          CHK_(ptr);
+        } else goto handle_unusual;
+        continue;
+      // string alpha = 6;
+      case 6:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 50)) {
+          auto str = _internal_mutable_alpha();
+          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
+          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.alpha"));
+          CHK_(ptr);
+        } else goto handle_unusual;
+        continue;
+      // string beta = 7;
+      case 7:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 58)) {
+          auto str = _internal_mutable_beta();
+          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
+          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.beta"));
+          CHK_(ptr);
+        } else goto handle_unusual;
+        continue;
+      default: {
+      handle_unusual:
+        if ((tag & 7) == 4 || tag == 0) {
+          ctx->SetLastTag(tag);
+          goto success;
+        }
+        ptr = UnknownFieldParse(tag,
+            _internal_metadata_.mutable_unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(),
+            ptr, ctx);
+        CHK_(ptr != nullptr);
+        continue;
+      }
+    }  // switch
+  }  // while
+success:
+  return ptr;
+failure:
+  ptr = nullptr;
+  goto success;
+#undef CHK_
+}
+
+::PROTOBUF_NAMESPACE_ID::uint8* PreparedKeyGenData::_InternalSerialize(
+    ::PROTOBUF_NAMESPACE_ID::uint8* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const {
+  // @@protoc_insertion_point(serialize_to_array_start:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData)
+  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  // string N = 1;
+  if (this->n().size() > 0) {
+    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
+      this->_internal_n().data(), static_cast<int>(this->_internal_n().length()),
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
+      "safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.N");
+    target = stream->WriteStringMaybeAliased(
+        1, this->_internal_n(), target);
+  }
+
+  // string s = 2;
+  if (this->s().size() > 0) {
+    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
+      this->_internal_s().data(), static_cast<int>(this->_internal_s().length()),
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
+      "safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.s");
+    target = stream->WriteStringMaybeAliased(
+        2, this->_internal_s(), target);
+  }
+
+  // string t = 3;
+  if (this->t().size() > 0) {
+    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
+      this->_internal_t().data(), static_cast<int>(this->_internal_t().length()),
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
+      "safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.t");
+    target = stream->WriteStringMaybeAliased(
+        3, this->_internal_t(), target);
+  }
+
+  // string p = 4;
+  if (this->p().size() > 0) {
+    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
+      this->_internal_p().data(), static_cast<int>(this->_internal_p().length()),
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
+      "safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.p");
+    target = stream->WriteStringMaybeAliased(
+        4, this->_internal_p(), target);
+  }
+
+  // string q = 5;
+  if (this->q().size() > 0) {
+    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
+      this->_internal_q().data(), static_cast<int>(this->_internal_q().length()),
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
+      "safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.q");
+    target = stream->WriteStringMaybeAliased(
+        5, this->_internal_q(), target);
+  }
+
+  // string alpha = 6;
+  if (this->alpha().size() > 0) {
+    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
+      this->_internal_alpha().data(), static_cast<int>(this->_internal_alpha().length()),
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
+      "safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.alpha");
+    target = stream->WriteStringMaybeAliased(
+        6, this->_internal_alpha(), target);
+  }
+
+  // string beta = 7;
+  if (this->beta().size() > 0) {
+    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
+      this->_internal_beta().data(), static_cast<int>(this->_internal_beta().length()),
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
+      "safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.beta");
+    target = stream->WriteStringMaybeAliased(
+        7, this->_internal_beta(), target);
+  }
+
+  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
+    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormat::InternalSerializeUnknownFieldsToArray(
+        _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
+  }
+  // @@protoc_insertion_point(serialize_to_array_end:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData)
+  return target;
+}
+
+size_t PreparedKeyGenData::ByteSizeLong() const {
+// @@protoc_insertion_point(message_byte_size_start:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData)
+  size_t total_size = 0;
+
+  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  // string N = 1;
+  if (this->n().size() > 0) {
+    total_size += 1 +
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
+        this->_internal_n());
+  }
+
+  // string s = 2;
+  if (this->s().size() > 0) {
+    total_size += 1 +
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
+        this->_internal_s());
+  }
+
+  // string t = 3;
+  if (this->t().size() > 0) {
+    total_size += 1 +
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
+        this->_internal_t());
+  }
+
+  // string p = 4;
+  if (this->p().size() > 0) {
+    total_size += 1 +
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
+        this->_internal_p());
+  }
+
+  // string q = 5;
+  if (this->q().size() > 0) {
+    total_size += 1 +
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
+        this->_internal_q());
+  }
+
+  // string alpha = 6;
+  if (this->alpha().size() > 0) {
+    total_size += 1 +
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
+        this->_internal_alpha());
+  }
+
+  // string beta = 7;
+  if (this->beta().size() > 0) {
+    total_size += 1 +
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
+        this->_internal_beta());
+  }
+
+  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
+    return ::PROTOBUF_NAMESPACE_ID::internal::ComputeUnknownFieldsSize(
+        _internal_metadata_, total_size, &_cached_size_);
+  }
+  int cached_size = ::PROTOBUF_NAMESPACE_ID::internal::ToCachedSize(total_size);
+  SetCachedSize(cached_size);
+  return total_size;
+}
+
+void PreparedKeyGenData::MergeFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
+// @@protoc_insertion_point(generalized_merge_from_start:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData)
+  GOOGLE_DCHECK_NE(&from, this);
+  const PreparedKeyGenData* source =
+      ::PROTOBUF_NAMESPACE_ID::DynamicCastToGenerated<PreparedKeyGenData>(
+          &from);
+  if (source == nullptr) {
+  // @@protoc_insertion_point(generalized_merge_from_cast_fail:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData)
+    ::PROTOBUF_NAMESPACE_ID::internal::ReflectionOps::Merge(from, this);
+  } else {
+  // @@protoc_insertion_point(generalized_merge_from_cast_success:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData)
+    MergeFrom(*source);
+  }
+}
+
+void PreparedKeyGenData::MergeFrom(const PreparedKeyGenData& from) {
+// @@protoc_insertion_point(class_specific_merge_from_start:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData)
+  GOOGLE_DCHECK_NE(&from, this);
+  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
+  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  if (from.n().size() > 0) {
+    _internal_set_n(from._internal_n());
+  }
+  if (from.s().size() > 0) {
+    _internal_set_s(from._internal_s());
+  }
+  if (from.t().size() > 0) {
+    _internal_set_t(from._internal_t());
+  }
+  if (from.p().size() > 0) {
+    _internal_set_p(from._internal_p());
+  }
+  if (from.q().size() > 0) {
+    _internal_set_q(from._internal_q());
+  }
+  if (from.alpha().size() > 0) {
+    _internal_set_alpha(from._internal_alpha());
+  }
+  if (from.beta().size() > 0) {
+    _internal_set_beta(from._internal_beta());
+  }
+}
+
+void PreparedKeyGenData::CopyFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
+// @@protoc_insertion_point(generalized_copy_from_start:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+void PreparedKeyGenData::CopyFrom(const PreparedKeyGenData& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+bool PreparedKeyGenData::IsInitialized() const {
+  return true;
+}
+
+void PreparedKeyGenData::InternalSwap(PreparedKeyGenData* other) {
+  using std::swap;
+  _internal_metadata_.Swap<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(&other->_internal_metadata_);
+  n_.Swap(&other->n_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+  s_.Swap(&other->s_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+  t_.Swap(&other->t_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+  p_.Swap(&other->p_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+  q_.Swap(&other->q_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+  alpha_.Swap(&other->alpha_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+  beta_.Swap(&other->beta_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+}
+
+::PROTOBUF_NAMESPACE_ID::Metadata PreparedKeyGenData::GetMetadata() const {
+  return GetMetadataStatic();
+}
+
+
 // @@protoc_insertion_point(namespace_scope)
 }  // namespace cmp
 }  // namespace multi_party_ecdsa
@@ -2064,6 +2533,9 @@ template<> PROTOBUF_NOINLINE ::safeheron::proto::multi_party_ecdsa::cmp::Party* 
 }
 template<> PROTOBUF_NOINLINE ::safeheron::proto::multi_party_ecdsa::cmp::SignKey* Arena::CreateMaybeMessage< ::safeheron::proto::multi_party_ecdsa::cmp::SignKey >(Arena* arena) {
   return Arena::CreateMessageInternal< ::safeheron::proto::multi_party_ecdsa::cmp::SignKey >(arena);
+}
+template<> PROTOBUF_NOINLINE ::safeheron::proto::multi_party_ecdsa::cmp::PreparedKeyGenData* Arena::CreateMaybeMessage< ::safeheron::proto::multi_party_ecdsa::cmp::PreparedKeyGenData >(Arena* arena) {
+  return Arena::CreateMessageInternal< ::safeheron::proto::multi_party_ecdsa::cmp::PreparedKeyGenData >(arena);
 }
 PROTOBUF_NAMESPACE_CLOSE
 

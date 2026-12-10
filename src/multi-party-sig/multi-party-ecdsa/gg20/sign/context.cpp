@@ -3,7 +3,7 @@
 
 #include <utility>
 #include "crypto-suites/crypto-bn/rand.h"
-#include "../../gg18/util.h"
+#include "multi-party-sig/multi-party-ecdsa/gg18/util.h"
 
 using safeheron::bignum::BN;
 using safeheron::curve::Curve;
@@ -46,6 +46,7 @@ Context::Context(const Context &ctx): MPCContext(ctx){
     r_ = ctx.r_;
     s_ = ctx.s_;
     v_ = ctx.v_;
+    session_id_ = ctx.session_id_;
     // End Assignments.
 
     BindAllRounds();
@@ -79,6 +80,7 @@ Context &Context::operator=(const Context &ctx){
     r_ = ctx.r_;
     s_ = ctx.s_;
     v_ = ctx.v_;
+    session_id_ = ctx.session_id_;
     // End Assignments.
 
     BindAllRounds();
@@ -92,7 +94,9 @@ bool Context::CreateContext(Context &ctx, const std::string &sign_key_base64, co
 
     ok = ctx.sign_key_.FromBase64(sign_key_base64);
     if (!ok) return false;
-    ok = ((int)ctx.sign_key_.n_parties_ == ctx.get_total_parties());
+    // The context must be created for the parties of the sign key.
+    ok = ((int)ctx.sign_key_.n_parties_ == ctx.get_total_parties()) &&
+         (ctx.sign_key_.n_parties_ == ctx.sign_key_.remote_parties_.size() + 1);
     if (!ok) return false;
 
     for (uint32_t i = 0; i < ctx.sign_key_.n_parties_ - 1; ++i) {

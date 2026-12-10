@@ -47,7 +47,7 @@ struct TableStruct_cmp_2fstruct_2eproto {
     PROTOBUF_SECTION_VARIABLE(protodesc_cold);
   static const ::PROTOBUF_NAMESPACE_ID::internal::AuxiliaryParseTableField aux[]
     PROTOBUF_SECTION_VARIABLE(protodesc_cold);
-  static const ::PROTOBUF_NAMESPACE_ID::internal::ParseTable schema[4]
+  static const ::PROTOBUF_NAMESPACE_ID::internal::ParseTable schema[5]
     PROTOBUF_SECTION_VARIABLE(protodesc_cold);
   static const ::PROTOBUF_NAMESPACE_ID::internal::FieldMetadata field_metadata[];
   static const ::PROTOBUF_NAMESPACE_ID::internal::SerializationTable serialization_table[];
@@ -67,6 +67,9 @@ extern MinimalSignKeyDefaultTypeInternal _MinimalSignKey_default_instance_;
 class Party;
 class PartyDefaultTypeInternal;
 extern PartyDefaultTypeInternal _Party_default_instance_;
+class PreparedKeyGenData;
+class PreparedKeyGenDataDefaultTypeInternal;
+extern PreparedKeyGenDataDefaultTypeInternal _PreparedKeyGenData_default_instance_;
 class SignKey;
 class SignKeyDefaultTypeInternal;
 extern SignKeyDefaultTypeInternal _SignKey_default_instance_;
@@ -78,6 +81,7 @@ PROTOBUF_NAMESPACE_OPEN
 template<> ::safeheron::proto::multi_party_ecdsa::cmp::MinimalParty* Arena::CreateMaybeMessage<::safeheron::proto::multi_party_ecdsa::cmp::MinimalParty>(Arena*);
 template<> ::safeheron::proto::multi_party_ecdsa::cmp::MinimalSignKey* Arena::CreateMaybeMessage<::safeheron::proto::multi_party_ecdsa::cmp::MinimalSignKey>(Arena*);
 template<> ::safeheron::proto::multi_party_ecdsa::cmp::Party* Arena::CreateMaybeMessage<::safeheron::proto::multi_party_ecdsa::cmp::Party>(Arena*);
+template<> ::safeheron::proto::multi_party_ecdsa::cmp::PreparedKeyGenData* Arena::CreateMaybeMessage<::safeheron::proto::multi_party_ecdsa::cmp::PreparedKeyGenData>(Arena*);
 template<> ::safeheron::proto::multi_party_ecdsa::cmp::SignKey* Arena::CreateMaybeMessage<::safeheron::proto::multi_party_ecdsa::cmp::SignKey>(Arena*);
 PROTOBUF_NAMESPACE_CLOSE
 namespace safeheron {
@@ -1112,6 +1116,257 @@ class SignKey PROTOBUF_FINAL :
   ::safeheron::proto::CurvePoint* g_x_;
   ::PROTOBUF_NAMESPACE_ID::int32 threshold_;
   ::PROTOBUF_NAMESPACE_ID::int32 n_parties_;
+  mutable ::PROTOBUF_NAMESPACE_ID::internal::CachedSize _cached_size_;
+  friend struct ::TableStruct_cmp_2fstruct_2eproto;
+};
+// -------------------------------------------------------------------
+
+class PreparedKeyGenData PROTOBUF_FINAL :
+    public ::PROTOBUF_NAMESPACE_ID::Message /* @@protoc_insertion_point(class_definition:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData) */ {
+ public:
+  inline PreparedKeyGenData() : PreparedKeyGenData(nullptr) {}
+  virtual ~PreparedKeyGenData();
+
+  PreparedKeyGenData(const PreparedKeyGenData& from);
+  PreparedKeyGenData(PreparedKeyGenData&& from) noexcept
+    : PreparedKeyGenData() {
+    *this = ::std::move(from);
+  }
+
+  inline PreparedKeyGenData& operator=(const PreparedKeyGenData& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline PreparedKeyGenData& operator=(PreparedKeyGenData&& from) noexcept {
+    if (GetArena() == from.GetArena()) {
+      if (this != &from) InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  static const ::PROTOBUF_NAMESPACE_ID::Descriptor* descriptor() {
+    return GetDescriptor();
+  }
+  static const ::PROTOBUF_NAMESPACE_ID::Descriptor* GetDescriptor() {
+    return GetMetadataStatic().descriptor;
+  }
+  static const ::PROTOBUF_NAMESPACE_ID::Reflection* GetReflection() {
+    return GetMetadataStatic().reflection;
+  }
+  static const PreparedKeyGenData& default_instance();
+
+  static inline const PreparedKeyGenData* internal_default_instance() {
+    return reinterpret_cast<const PreparedKeyGenData*>(
+               &_PreparedKeyGenData_default_instance_);
+  }
+  static constexpr int kIndexInFileMessages =
+    4;
+
+  friend void swap(PreparedKeyGenData& a, PreparedKeyGenData& b) {
+    a.Swap(&b);
+  }
+  inline void Swap(PreparedKeyGenData* other) {
+    if (other == this) return;
+    if (GetArena() == other->GetArena()) {
+      InternalSwap(other);
+    } else {
+      ::PROTOBUF_NAMESPACE_ID::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(PreparedKeyGenData* other) {
+    if (other == this) return;
+    GOOGLE_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  inline PreparedKeyGenData* New() const final {
+    return CreateMaybeMessage<PreparedKeyGenData>(nullptr);
+  }
+
+  PreparedKeyGenData* New(::PROTOBUF_NAMESPACE_ID::Arena* arena) const final {
+    return CreateMaybeMessage<PreparedKeyGenData>(arena);
+  }
+  void CopyFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) final;
+  void MergeFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) final;
+  void CopyFrom(const PreparedKeyGenData& from);
+  void MergeFrom(const PreparedKeyGenData& from);
+  PROTOBUF_ATTRIBUTE_REINITIALIZES void Clear() final;
+  bool IsInitialized() const final;
+
+  size_t ByteSizeLong() const final;
+  const char* _InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) final;
+  ::PROTOBUF_NAMESPACE_ID::uint8* _InternalSerialize(
+      ::PROTOBUF_NAMESPACE_ID::uint8* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const final;
+  int GetCachedSize() const final { return _cached_size_.Get(); }
+
+  private:
+  inline void SharedCtor();
+  inline void SharedDtor();
+  void SetCachedSize(int size) const final;
+  void InternalSwap(PreparedKeyGenData* other);
+  friend class ::PROTOBUF_NAMESPACE_ID::internal::AnyMetadata;
+  static ::PROTOBUF_NAMESPACE_ID::StringPiece FullMessageName() {
+    return "safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData";
+  }
+  protected:
+  explicit PreparedKeyGenData(::PROTOBUF_NAMESPACE_ID::Arena* arena);
+  private:
+  static void ArenaDtor(void* object);
+  inline void RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena* arena);
+  public:
+
+  ::PROTOBUF_NAMESPACE_ID::Metadata GetMetadata() const final;
+  private:
+  static ::PROTOBUF_NAMESPACE_ID::Metadata GetMetadataStatic() {
+    ::PROTOBUF_NAMESPACE_ID::internal::AssignDescriptors(&::descriptor_table_cmp_2fstruct_2eproto);
+    return ::descriptor_table_cmp_2fstruct_2eproto.file_level_metadata[kIndexInFileMessages];
+  }
+
+  public:
+
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+
+  enum : int {
+    kNFieldNumber = 1,
+    kSFieldNumber = 2,
+    kTFieldNumber = 3,
+    kPFieldNumber = 4,
+    kQFieldNumber = 5,
+    kAlphaFieldNumber = 6,
+    kBetaFieldNumber = 7,
+  };
+  // string N = 1;
+  void clear_n();
+  const std::string& n() const;
+  void set_n(const std::string& value);
+  void set_n(std::string&& value);
+  void set_n(const char* value);
+  void set_n(const char* value, size_t size);
+  std::string* mutable_n();
+  std::string* release_n();
+  void set_allocated_n(std::string* n);
+  private:
+  const std::string& _internal_n() const;
+  void _internal_set_n(const std::string& value);
+  std::string* _internal_mutable_n();
+  public:
+
+  // string s = 2;
+  void clear_s();
+  const std::string& s() const;
+  void set_s(const std::string& value);
+  void set_s(std::string&& value);
+  void set_s(const char* value);
+  void set_s(const char* value, size_t size);
+  std::string* mutable_s();
+  std::string* release_s();
+  void set_allocated_s(std::string* s);
+  private:
+  const std::string& _internal_s() const;
+  void _internal_set_s(const std::string& value);
+  std::string* _internal_mutable_s();
+  public:
+
+  // string t = 3;
+  void clear_t();
+  const std::string& t() const;
+  void set_t(const std::string& value);
+  void set_t(std::string&& value);
+  void set_t(const char* value);
+  void set_t(const char* value, size_t size);
+  std::string* mutable_t();
+  std::string* release_t();
+  void set_allocated_t(std::string* t);
+  private:
+  const std::string& _internal_t() const;
+  void _internal_set_t(const std::string& value);
+  std::string* _internal_mutable_t();
+  public:
+
+  // string p = 4;
+  void clear_p();
+  const std::string& p() const;
+  void set_p(const std::string& value);
+  void set_p(std::string&& value);
+  void set_p(const char* value);
+  void set_p(const char* value, size_t size);
+  std::string* mutable_p();
+  std::string* release_p();
+  void set_allocated_p(std::string* p);
+  private:
+  const std::string& _internal_p() const;
+  void _internal_set_p(const std::string& value);
+  std::string* _internal_mutable_p();
+  public:
+
+  // string q = 5;
+  void clear_q();
+  const std::string& q() const;
+  void set_q(const std::string& value);
+  void set_q(std::string&& value);
+  void set_q(const char* value);
+  void set_q(const char* value, size_t size);
+  std::string* mutable_q();
+  std::string* release_q();
+  void set_allocated_q(std::string* q);
+  private:
+  const std::string& _internal_q() const;
+  void _internal_set_q(const std::string& value);
+  std::string* _internal_mutable_q();
+  public:
+
+  // string alpha = 6;
+  void clear_alpha();
+  const std::string& alpha() const;
+  void set_alpha(const std::string& value);
+  void set_alpha(std::string&& value);
+  void set_alpha(const char* value);
+  void set_alpha(const char* value, size_t size);
+  std::string* mutable_alpha();
+  std::string* release_alpha();
+  void set_allocated_alpha(std::string* alpha);
+  private:
+  const std::string& _internal_alpha() const;
+  void _internal_set_alpha(const std::string& value);
+  std::string* _internal_mutable_alpha();
+  public:
+
+  // string beta = 7;
+  void clear_beta();
+  const std::string& beta() const;
+  void set_beta(const std::string& value);
+  void set_beta(std::string&& value);
+  void set_beta(const char* value);
+  void set_beta(const char* value, size_t size);
+  std::string* mutable_beta();
+  std::string* release_beta();
+  void set_allocated_beta(std::string* beta);
+  private:
+  const std::string& _internal_beta() const;
+  void _internal_set_beta(const std::string& value);
+  std::string* _internal_mutable_beta();
+  public:
+
+  // @@protoc_insertion_point(class_scope:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData)
+ private:
+  class _Internal;
+
+  template <typename T> friend class ::PROTOBUF_NAMESPACE_ID::Arena::InternalHelper;
+  typedef void InternalArenaConstructable_;
+  typedef void DestructorSkippable_;
+  ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr n_;
+  ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr s_;
+  ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr t_;
+  ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr p_;
+  ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr q_;
+  ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr alpha_;
+  ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr beta_;
   mutable ::PROTOBUF_NAMESPACE_ID::internal::CachedSize _cached_size_;
   friend struct ::TableStruct_cmp_2fstruct_2eproto;
 };
@@ -2884,9 +3139,442 @@ inline void SignKey::set_allocated_rid(std::string* rid) {
   // @@protoc_insertion_point(field_set_allocated:safeheron.proto.multi_party_ecdsa.cmp.SignKey.rid)
 }
 
+// -------------------------------------------------------------------
+
+// PreparedKeyGenData
+
+// string N = 1;
+inline void PreparedKeyGenData::clear_n() {
+  n_.ClearToEmpty();
+}
+inline const std::string& PreparedKeyGenData::n() const {
+  // @@protoc_insertion_point(field_get:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.N)
+  return _internal_n();
+}
+inline void PreparedKeyGenData::set_n(const std::string& value) {
+  _internal_set_n(value);
+  // @@protoc_insertion_point(field_set:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.N)
+}
+inline std::string* PreparedKeyGenData::mutable_n() {
+  // @@protoc_insertion_point(field_mutable:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.N)
+  return _internal_mutable_n();
+}
+inline const std::string& PreparedKeyGenData::_internal_n() const {
+  return n_.Get();
+}
+inline void PreparedKeyGenData::_internal_set_n(const std::string& value) {
+  
+  n_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, value, GetArena());
+}
+inline void PreparedKeyGenData::set_n(std::string&& value) {
+  
+  n_.Set(
+    ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, ::std::move(value), GetArena());
+  // @@protoc_insertion_point(field_set_rvalue:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.N)
+}
+inline void PreparedKeyGenData::set_n(const char* value) {
+  GOOGLE_DCHECK(value != nullptr);
+  
+  n_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, ::std::string(value), GetArena());
+  // @@protoc_insertion_point(field_set_char:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.N)
+}
+inline void PreparedKeyGenData::set_n(const char* value,
+    size_t size) {
+  
+  n_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, ::std::string(
+      reinterpret_cast<const char*>(value), size), GetArena());
+  // @@protoc_insertion_point(field_set_pointer:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.N)
+}
+inline std::string* PreparedKeyGenData::_internal_mutable_n() {
+  
+  return n_.Mutable(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, GetArena());
+}
+inline std::string* PreparedKeyGenData::release_n() {
+  // @@protoc_insertion_point(field_release:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.N)
+  return n_.Release(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+}
+inline void PreparedKeyGenData::set_allocated_n(std::string* n) {
+  if (n != nullptr) {
+    
+  } else {
+    
+  }
+  n_.SetAllocated(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), n,
+      GetArena());
+  // @@protoc_insertion_point(field_set_allocated:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.N)
+}
+
+// string s = 2;
+inline void PreparedKeyGenData::clear_s() {
+  s_.ClearToEmpty();
+}
+inline const std::string& PreparedKeyGenData::s() const {
+  // @@protoc_insertion_point(field_get:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.s)
+  return _internal_s();
+}
+inline void PreparedKeyGenData::set_s(const std::string& value) {
+  _internal_set_s(value);
+  // @@protoc_insertion_point(field_set:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.s)
+}
+inline std::string* PreparedKeyGenData::mutable_s() {
+  // @@protoc_insertion_point(field_mutable:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.s)
+  return _internal_mutable_s();
+}
+inline const std::string& PreparedKeyGenData::_internal_s() const {
+  return s_.Get();
+}
+inline void PreparedKeyGenData::_internal_set_s(const std::string& value) {
+  
+  s_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, value, GetArena());
+}
+inline void PreparedKeyGenData::set_s(std::string&& value) {
+  
+  s_.Set(
+    ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, ::std::move(value), GetArena());
+  // @@protoc_insertion_point(field_set_rvalue:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.s)
+}
+inline void PreparedKeyGenData::set_s(const char* value) {
+  GOOGLE_DCHECK(value != nullptr);
+  
+  s_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, ::std::string(value), GetArena());
+  // @@protoc_insertion_point(field_set_char:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.s)
+}
+inline void PreparedKeyGenData::set_s(const char* value,
+    size_t size) {
+  
+  s_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, ::std::string(
+      reinterpret_cast<const char*>(value), size), GetArena());
+  // @@protoc_insertion_point(field_set_pointer:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.s)
+}
+inline std::string* PreparedKeyGenData::_internal_mutable_s() {
+  
+  return s_.Mutable(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, GetArena());
+}
+inline std::string* PreparedKeyGenData::release_s() {
+  // @@protoc_insertion_point(field_release:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.s)
+  return s_.Release(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+}
+inline void PreparedKeyGenData::set_allocated_s(std::string* s) {
+  if (s != nullptr) {
+    
+  } else {
+    
+  }
+  s_.SetAllocated(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), s,
+      GetArena());
+  // @@protoc_insertion_point(field_set_allocated:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.s)
+}
+
+// string t = 3;
+inline void PreparedKeyGenData::clear_t() {
+  t_.ClearToEmpty();
+}
+inline const std::string& PreparedKeyGenData::t() const {
+  // @@protoc_insertion_point(field_get:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.t)
+  return _internal_t();
+}
+inline void PreparedKeyGenData::set_t(const std::string& value) {
+  _internal_set_t(value);
+  // @@protoc_insertion_point(field_set:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.t)
+}
+inline std::string* PreparedKeyGenData::mutable_t() {
+  // @@protoc_insertion_point(field_mutable:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.t)
+  return _internal_mutable_t();
+}
+inline const std::string& PreparedKeyGenData::_internal_t() const {
+  return t_.Get();
+}
+inline void PreparedKeyGenData::_internal_set_t(const std::string& value) {
+  
+  t_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, value, GetArena());
+}
+inline void PreparedKeyGenData::set_t(std::string&& value) {
+  
+  t_.Set(
+    ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, ::std::move(value), GetArena());
+  // @@protoc_insertion_point(field_set_rvalue:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.t)
+}
+inline void PreparedKeyGenData::set_t(const char* value) {
+  GOOGLE_DCHECK(value != nullptr);
+  
+  t_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, ::std::string(value), GetArena());
+  // @@protoc_insertion_point(field_set_char:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.t)
+}
+inline void PreparedKeyGenData::set_t(const char* value,
+    size_t size) {
+  
+  t_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, ::std::string(
+      reinterpret_cast<const char*>(value), size), GetArena());
+  // @@protoc_insertion_point(field_set_pointer:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.t)
+}
+inline std::string* PreparedKeyGenData::_internal_mutable_t() {
+  
+  return t_.Mutable(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, GetArena());
+}
+inline std::string* PreparedKeyGenData::release_t() {
+  // @@protoc_insertion_point(field_release:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.t)
+  return t_.Release(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+}
+inline void PreparedKeyGenData::set_allocated_t(std::string* t) {
+  if (t != nullptr) {
+    
+  } else {
+    
+  }
+  t_.SetAllocated(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), t,
+      GetArena());
+  // @@protoc_insertion_point(field_set_allocated:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.t)
+}
+
+// string p = 4;
+inline void PreparedKeyGenData::clear_p() {
+  p_.ClearToEmpty();
+}
+inline const std::string& PreparedKeyGenData::p() const {
+  // @@protoc_insertion_point(field_get:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.p)
+  return _internal_p();
+}
+inline void PreparedKeyGenData::set_p(const std::string& value) {
+  _internal_set_p(value);
+  // @@protoc_insertion_point(field_set:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.p)
+}
+inline std::string* PreparedKeyGenData::mutable_p() {
+  // @@protoc_insertion_point(field_mutable:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.p)
+  return _internal_mutable_p();
+}
+inline const std::string& PreparedKeyGenData::_internal_p() const {
+  return p_.Get();
+}
+inline void PreparedKeyGenData::_internal_set_p(const std::string& value) {
+  
+  p_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, value, GetArena());
+}
+inline void PreparedKeyGenData::set_p(std::string&& value) {
+  
+  p_.Set(
+    ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, ::std::move(value), GetArena());
+  // @@protoc_insertion_point(field_set_rvalue:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.p)
+}
+inline void PreparedKeyGenData::set_p(const char* value) {
+  GOOGLE_DCHECK(value != nullptr);
+  
+  p_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, ::std::string(value), GetArena());
+  // @@protoc_insertion_point(field_set_char:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.p)
+}
+inline void PreparedKeyGenData::set_p(const char* value,
+    size_t size) {
+  
+  p_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, ::std::string(
+      reinterpret_cast<const char*>(value), size), GetArena());
+  // @@protoc_insertion_point(field_set_pointer:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.p)
+}
+inline std::string* PreparedKeyGenData::_internal_mutable_p() {
+  
+  return p_.Mutable(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, GetArena());
+}
+inline std::string* PreparedKeyGenData::release_p() {
+  // @@protoc_insertion_point(field_release:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.p)
+  return p_.Release(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+}
+inline void PreparedKeyGenData::set_allocated_p(std::string* p) {
+  if (p != nullptr) {
+    
+  } else {
+    
+  }
+  p_.SetAllocated(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), p,
+      GetArena());
+  // @@protoc_insertion_point(field_set_allocated:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.p)
+}
+
+// string q = 5;
+inline void PreparedKeyGenData::clear_q() {
+  q_.ClearToEmpty();
+}
+inline const std::string& PreparedKeyGenData::q() const {
+  // @@protoc_insertion_point(field_get:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.q)
+  return _internal_q();
+}
+inline void PreparedKeyGenData::set_q(const std::string& value) {
+  _internal_set_q(value);
+  // @@protoc_insertion_point(field_set:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.q)
+}
+inline std::string* PreparedKeyGenData::mutable_q() {
+  // @@protoc_insertion_point(field_mutable:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.q)
+  return _internal_mutable_q();
+}
+inline const std::string& PreparedKeyGenData::_internal_q() const {
+  return q_.Get();
+}
+inline void PreparedKeyGenData::_internal_set_q(const std::string& value) {
+  
+  q_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, value, GetArena());
+}
+inline void PreparedKeyGenData::set_q(std::string&& value) {
+  
+  q_.Set(
+    ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, ::std::move(value), GetArena());
+  // @@protoc_insertion_point(field_set_rvalue:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.q)
+}
+inline void PreparedKeyGenData::set_q(const char* value) {
+  GOOGLE_DCHECK(value != nullptr);
+  
+  q_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, ::std::string(value), GetArena());
+  // @@protoc_insertion_point(field_set_char:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.q)
+}
+inline void PreparedKeyGenData::set_q(const char* value,
+    size_t size) {
+  
+  q_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, ::std::string(
+      reinterpret_cast<const char*>(value), size), GetArena());
+  // @@protoc_insertion_point(field_set_pointer:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.q)
+}
+inline std::string* PreparedKeyGenData::_internal_mutable_q() {
+  
+  return q_.Mutable(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, GetArena());
+}
+inline std::string* PreparedKeyGenData::release_q() {
+  // @@protoc_insertion_point(field_release:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.q)
+  return q_.Release(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+}
+inline void PreparedKeyGenData::set_allocated_q(std::string* q) {
+  if (q != nullptr) {
+    
+  } else {
+    
+  }
+  q_.SetAllocated(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), q,
+      GetArena());
+  // @@protoc_insertion_point(field_set_allocated:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.q)
+}
+
+// string alpha = 6;
+inline void PreparedKeyGenData::clear_alpha() {
+  alpha_.ClearToEmpty();
+}
+inline const std::string& PreparedKeyGenData::alpha() const {
+  // @@protoc_insertion_point(field_get:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.alpha)
+  return _internal_alpha();
+}
+inline void PreparedKeyGenData::set_alpha(const std::string& value) {
+  _internal_set_alpha(value);
+  // @@protoc_insertion_point(field_set:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.alpha)
+}
+inline std::string* PreparedKeyGenData::mutable_alpha() {
+  // @@protoc_insertion_point(field_mutable:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.alpha)
+  return _internal_mutable_alpha();
+}
+inline const std::string& PreparedKeyGenData::_internal_alpha() const {
+  return alpha_.Get();
+}
+inline void PreparedKeyGenData::_internal_set_alpha(const std::string& value) {
+  
+  alpha_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, value, GetArena());
+}
+inline void PreparedKeyGenData::set_alpha(std::string&& value) {
+  
+  alpha_.Set(
+    ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, ::std::move(value), GetArena());
+  // @@protoc_insertion_point(field_set_rvalue:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.alpha)
+}
+inline void PreparedKeyGenData::set_alpha(const char* value) {
+  GOOGLE_DCHECK(value != nullptr);
+  
+  alpha_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, ::std::string(value), GetArena());
+  // @@protoc_insertion_point(field_set_char:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.alpha)
+}
+inline void PreparedKeyGenData::set_alpha(const char* value,
+    size_t size) {
+  
+  alpha_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, ::std::string(
+      reinterpret_cast<const char*>(value), size), GetArena());
+  // @@protoc_insertion_point(field_set_pointer:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.alpha)
+}
+inline std::string* PreparedKeyGenData::_internal_mutable_alpha() {
+  
+  return alpha_.Mutable(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, GetArena());
+}
+inline std::string* PreparedKeyGenData::release_alpha() {
+  // @@protoc_insertion_point(field_release:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.alpha)
+  return alpha_.Release(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+}
+inline void PreparedKeyGenData::set_allocated_alpha(std::string* alpha) {
+  if (alpha != nullptr) {
+    
+  } else {
+    
+  }
+  alpha_.SetAllocated(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), alpha,
+      GetArena());
+  // @@protoc_insertion_point(field_set_allocated:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.alpha)
+}
+
+// string beta = 7;
+inline void PreparedKeyGenData::clear_beta() {
+  beta_.ClearToEmpty();
+}
+inline const std::string& PreparedKeyGenData::beta() const {
+  // @@protoc_insertion_point(field_get:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.beta)
+  return _internal_beta();
+}
+inline void PreparedKeyGenData::set_beta(const std::string& value) {
+  _internal_set_beta(value);
+  // @@protoc_insertion_point(field_set:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.beta)
+}
+inline std::string* PreparedKeyGenData::mutable_beta() {
+  // @@protoc_insertion_point(field_mutable:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.beta)
+  return _internal_mutable_beta();
+}
+inline const std::string& PreparedKeyGenData::_internal_beta() const {
+  return beta_.Get();
+}
+inline void PreparedKeyGenData::_internal_set_beta(const std::string& value) {
+  
+  beta_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, value, GetArena());
+}
+inline void PreparedKeyGenData::set_beta(std::string&& value) {
+  
+  beta_.Set(
+    ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, ::std::move(value), GetArena());
+  // @@protoc_insertion_point(field_set_rvalue:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.beta)
+}
+inline void PreparedKeyGenData::set_beta(const char* value) {
+  GOOGLE_DCHECK(value != nullptr);
+  
+  beta_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, ::std::string(value), GetArena());
+  // @@protoc_insertion_point(field_set_char:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.beta)
+}
+inline void PreparedKeyGenData::set_beta(const char* value,
+    size_t size) {
+  
+  beta_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, ::std::string(
+      reinterpret_cast<const char*>(value), size), GetArena());
+  // @@protoc_insertion_point(field_set_pointer:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.beta)
+}
+inline std::string* PreparedKeyGenData::_internal_mutable_beta() {
+  
+  return beta_.Mutable(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, GetArena());
+}
+inline std::string* PreparedKeyGenData::release_beta() {
+  // @@protoc_insertion_point(field_release:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.beta)
+  return beta_.Release(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+}
+inline void PreparedKeyGenData::set_allocated_beta(std::string* beta) {
+  if (beta != nullptr) {
+    
+  } else {
+    
+  }
+  beta_.SetAllocated(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), beta,
+      GetArena());
+  // @@protoc_insertion_point(field_set_allocated:safeheron.proto.multi_party_ecdsa.cmp.PreparedKeyGenData.beta)
+}
+
 #ifdef __GNUC__
   #pragma GCC diagnostic pop
 #endif  // __GNUC__
+// -------------------------------------------------------------------
+
 // -------------------------------------------------------------------
 
 // -------------------------------------------------------------------

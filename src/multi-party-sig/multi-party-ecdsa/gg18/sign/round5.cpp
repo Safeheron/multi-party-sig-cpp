@@ -77,10 +77,12 @@ bool Round5::ComputeVerify() {
     ctx->local_party_.lc_statement_VRG_.G_ = curv->g;
     ctx->local_party_.lc_statement_VRG_.ord_ = curv->n;
     // Generate VRG proof
+    ctx->local_party_.lc_proof_VRG_.SetSalt(ctx->local_party_.proof_salt_);
     ctx->local_party_.lc_proof_VRG_.Prove(ctx->local_party_.lc_statement_VRG_,
                                             ctx->local_party_.lc_witness_VRG_);
 
     // Schnorr Proof ( A_rho =  g^rho)
+    ctx->local_party_.dlog_proof_rho_.SetSalt(ctx->local_party_.proof_salt_);
     ctx->local_party_.dlog_proof_rho_.ProveEx(ctx->local_party_.rho_, sign_key.X_.GetCurveType());
 
     return true;

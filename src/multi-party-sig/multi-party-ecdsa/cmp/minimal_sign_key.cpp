@@ -88,7 +88,9 @@ bool MinimalSignKey::FromProtoObject(const safeheron::proto::multi_party_ecdsa::
     ok = ok && !X_.IsInfinity();
     if (!ok) return false;
 
-    rid_ = safeheron::encode::hex::DecodeFromHex(minimal_sign_key.rid());
+    if(!minimal_sign_key.rid().empty()){
+        rid_ = safeheron::encode::hex::DecodeFromHex(minimal_sign_key.rid());
+    }
 
     return true;
 }
@@ -112,7 +114,7 @@ bool MinimalSignKey::ValidityTest() const {
     share_index_arr.push_back(local_party_.index_);
 
     vector<BN> l_arr;
-    Polynomial::GetLArray(l_arr, BN::ZERO, share_index_arr, curv->n);
+    Polynomial::GetLArray(l_arr, BN(0), share_index_arr, curv->n);
 
     CurvePoint pub = local_party_.X_ * l_arr.back();
     for (size_t i = 0; i < remote_parties_.size(); ++i) {

@@ -36,6 +36,8 @@ public:
     bool ToJsonString(std::string &json_str) const;
 
     bool FromJsonString(const std::string &json_str);
+
+    std::string ToMinimalSignKeyBase64();
 };
 
 }

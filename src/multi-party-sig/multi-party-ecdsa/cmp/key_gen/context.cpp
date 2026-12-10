@@ -101,6 +101,8 @@ bool Context::CreateContext(Context &ctx,
                             const safeheron::bignum::BN &q,
                             const safeheron::bignum::BN &alpha,
                             const safeheron::bignum::BN &beta) {
+    // Check the prepared data now, rather than when the key refresh starts after the minimal key generation.
+    if (!safeheron::multi_party_ecdsa::cmp::Ntilde_range_check(N, s, t, p, q, alpha, beta)) return false;
     bool ok = safeheron::multi_party_ecdsa::cmp::minimal_key_gen::Context::CreateContext(ctx.minimal_key_gen_ctx_,
                                                                                          curve_type,
                                                                                          threshold,
@@ -170,6 +172,8 @@ bool Context::CreateContext(Context &ctx,
                             const safeheron::bignum::BN &q,
                             const safeheron::bignum::BN &alpha,
                             const safeheron::bignum::BN &beta) {
+    // Check the prepared data now, rather than when the key refresh starts after the minimal key generation.
+    if (!safeheron::multi_party_ecdsa::cmp::Ntilde_range_check(N, s, t, p, q, alpha, beta)) return false;
     bool ok = safeheron::multi_party_ecdsa::cmp::minimal_key_gen::Context::CreateContext(ctx.minimal_key_gen_ctx_,
                                                                                          curve_type,
                                                                                          threshold,

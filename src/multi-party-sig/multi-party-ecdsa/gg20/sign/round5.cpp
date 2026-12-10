@@ -74,6 +74,14 @@ bool Round5::ReceiveVerify(const std::string &party_id) {
         return false;
     }
 
+    // Check that R_i is on the curve of this session.
+    ok = bc_message_arr_[pos].R_.GetCurveType() == sign_key.X_.GetCurveType();
+    if (!ok) {
+        ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__,
+                           "Point in message from party " + party_id + " is not on the curve of this session");
+        return false;
+    }
+
     PailEncGroupEleRangeSetUp setup(sign_key.local_party_.N_tilde_,
                                      sign_key.local_party_.h1_,
                                      sign_key.local_party_.h2_);
@@ -84,6 +92,7 @@ bool Round5::ReceiveVerify(const std::string &party_id) {
                                             bc_message_arr_[pos].R_,
                                             ctx->R_,
                                             256, 512);
+    p2p_message_arr_[pos].pail_enc_group_ele_range_proof_.SetSalt(ctx->remote_parties_[pos].proof_salt_);
     ok = p2p_message_arr_[pos].pail_enc_group_ele_range_proof_.Verify(setup, statement);
     if (!ok) {
         ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__, "Failed to verify the 'pail_enc_group_ele_range_proof_'!");
@@ -117,6 +126,7 @@ bool Round5::ComputeVerify() {
 
     HEGStatement_V3 statement(ctx->local_party_.T_, curv->g, ctx->local_party_.H_, ctx->local_party_.S_, ctx->R_, curv->n);
     HEGWitness_V3 witness(ctx->local_party_.sigma_, ctx->local_party_.l_);
+    ctx->local_party_.heg_proof_.SetSalt(ctx->local_party_.proof_salt_);
     ctx->local_party_.heg_proof_.Prove(statement, witness);
 
     return true;

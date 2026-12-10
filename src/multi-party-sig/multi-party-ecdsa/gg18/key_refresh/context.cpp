@@ -1,4 +1,7 @@
+#include <set>
+#include <string>
 #include <utility>
+#include <vector>
 #include "crypto-suites/crypto-bn/rand.h"
 #include "crypto-suites/crypto-curve/curve.h"
 #include "multi-party-sig/multi-party-ecdsa/gg18/util.h"
@@ -29,6 +32,7 @@ Context::Context(const Context &ctx): MPCContext(ctx){
     round2_ = ctx.round2_;
     round3_ = ctx.round3_;
     round4_ = ctx.round4_;
+    session_id_ = ctx.session_id_;
     // End Assignments.
 
     BindAllRounds();
@@ -50,6 +54,7 @@ Context &Context::operator=(const Context &ctx){
     round2_ = ctx.round2_;
     round3_ = ctx.round3_;
     round4_ = ctx.round4_;
+    session_id_ = ctx.session_id_;
     // End Assignments.
 
     BindAllRounds();
@@ -63,6 +68,28 @@ bool Context::CreateContext(Context &ctx, std::string &sign_key_base64) {
     if (!ok) return false;
 
     SignKey &sign_key = ctx.sign_key_;
+
+    // The context must be created for the parties of the sign key.
+    ok = ((int)sign_key.n_parties_ == ctx.get_total_parties()) &&
+         (sign_key.n_parties_ == sign_key.remote_parties_.size() + 1);
+    if (!ok) return false;
+
+    // The parties in the sign key must have distinct ids and valid indexes, and their public shares must interpolate
+    // (Lagrange at 0) to the public key.
+    std::set<std::string> party_id_set;
+    std::vector<BN> share_index_arr;
+    for (const auto &remote_party : sign_key.remote_parties_) {
+        party_id_set.insert(remote_party.party_id_);
+        share_index_arr.push_back(remote_party.index_);
+    }
+    party_id_set.insert(sign_key.local_party_.party_id_);
+    share_index_arr.push_back(sign_key.local_party_.index_);
+    const Curve *curv = safeheron::curve::GetCurveParam(sign_key.X_.GetCurveType());
+    ok = (curv != nullptr) &&
+         (party_id_set.size() == sign_key.n_parties_) &&
+         CheckIndexArr(share_index_arr, curv->n) &&
+         sign_key.ValidityTest();
+    if (!ok) return false;
 
     for (size_t i = 0; i < sign_key.n_parties_ - 1; ++i) {
         ctx.remote_parties_.emplace_back();

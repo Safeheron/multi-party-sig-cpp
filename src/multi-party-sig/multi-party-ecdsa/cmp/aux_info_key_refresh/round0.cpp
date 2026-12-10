@@ -56,7 +56,7 @@ bool Round0::ComputeVerify() {
     }
     safeheron::sss::vsss::MakeSharesWithCommitsAndCoes(share_points,
                                                                  ctx->local_party_.c_,
-                                                                 BN::ZERO,
+                                                                 BN(0),
                                                                  sign_key.threshold_,
                                                                  share_index_arr,
                                                                  ctx->local_party_.f_arr_,

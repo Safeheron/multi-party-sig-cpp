@@ -59,11 +59,20 @@ bool Round8::ReceiveVerify(const std::string &party_id) {
         return false;
     }
 
+    // Check that U_i and T_i are on the curve of this session.
+    bool ok = bc_message_arr_[pos].U_.GetCurveType() == sign_key.X_.GetCurveType() &&
+              bc_message_arr_[pos].T_.GetCurveType() == sign_key.X_.GetCurveType();
+    if (!ok) {
+        ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__,
+                           "Point in message from party " + party_id + " is not on the curve of this session");
+        return false;
+    }
+
     vector<CurvePoint> points;
     points.push_back(bc_message_arr_[pos].U_);
     points.push_back(bc_message_arr_[pos].T_);
     BN com = safeheron::commitment::CreateComWithBlind(points, bc_message_arr_[pos].blind_factor_);
-    bool ok = (com == ctx->remote_parties_[pos].commitment_UT_);
+    ok = (com == ctx->remote_parties_[pos].commitment_UT_);
     if (!ok) {
         ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__, "Failed to verify commitment(U, T)!");
         return false;

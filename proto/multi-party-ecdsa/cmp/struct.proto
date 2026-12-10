@@ -6,7 +6,6 @@ package safeheron.proto.multi_party_ecdsa.cmp;
 import "curve_point.proto";
 //import "mta.proto";
 //import "paillier.proto";
-//import "zkp.proto";
 
 message MinimalParty {
     string party_id = 1;
@@ -48,4 +47,14 @@ message SignKey {
     repeated Party remote_parties = 5;
     safeheron.proto.CurvePoint g_x = 6;
     string rid = 7;
+}
+
+message PreparedKeyGenData {
+    string N = 1;
+    string s = 2;
+    string t = 3;
+    string p = 4;
+    string q = 5;
+    string alpha = 6;
+    string beta = 7;
 }

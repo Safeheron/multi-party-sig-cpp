@@ -50,7 +50,8 @@ bool Round6::ReceiveVerify(const std::string &party_id) {
     Context *ctx = dynamic_cast<Context *>(this->get_mpc_context());
     const SignKey &sign_key = ctx->sign_key_;
 
-    const Curve * curv = GetCurveParam(sign_key.X_.GetCurveType());
+    const CurveType curve_type = sign_key.X_.GetCurveType();
+    const Curve * curv = GetCurveParam(curve_type);
 
     int pos = sign_key.get_remote_party_pos(party_id);
     if (pos == -1) {
@@ -58,10 +59,23 @@ bool Round6::ReceiveVerify(const std::string &party_id) {
         return false;
     }
 
-    zkp::linear_combination::LinearCombinationStatement lc_proof_statement_VRG(bc_message_arr_[pos].V_,ctx->R_,curv->g,curv->n);
-    bool ok = bc_message_arr_[pos].lc_proof_VRG_.Verify(lc_proof_statement_VRG);
+    // Check that every point in the message is on the curve of this session.
+    bool ok = bc_message_arr_[pos].V_.GetCurveType() == curve_type &&
+              bc_message_arr_[pos].A_.GetCurveType() == curve_type &&
+              bc_message_arr_[pos].lc_proof_VRG_.Alpha_.GetCurveType() == curve_type &&
+              bc_message_arr_[pos].dlog_proof_rho_.A_.GetCurveType() == curve_type;
     if (!ok) {
-        ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__, "Failed to verify heg proof!");
+        ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__,
+                           "Point in message from party " + party_id + " is not on the curve of this session");
+        return false;
+    }
+
+    zkp::linear_combination::LinearCombinationStatement lc_proof_statement_VRG(bc_message_arr_[pos].V_,ctx->R_,curv->g,curv->n);
+    bc_message_arr_[pos].lc_proof_VRG_.SetSalt(ctx->remote_parties_[pos].proof_salt_);
+    ok = bc_message_arr_[pos].lc_proof_VRG_.Verify(lc_proof_statement_VRG);
+    if (!ok) {
+        ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__,
+                           "Failed to verify the linear combination proof of party " + party_id);
         return false;
     }
     vector<CurvePoint> points;
@@ -70,7 +84,17 @@ bool Round6::ReceiveVerify(const std::string &party_id) {
     BN commitment = safeheron::commitment::CreateComWithBlind(points, bc_message_arr_[pos].blind_factor_);
     ok = (commitment == ctx->remote_parties_[pos].commitment_VA_);
     if (!ok) {
-        ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__, "Failed to verify commitment(V, A, B)!");
+        ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__,
+                           "Failed to verify the commitment (V, A) of party " + party_id);
+        return false;
+    }
+
+    // The party must prove knowledge of rho with A = g^rho.
+    bc_message_arr_[pos].dlog_proof_rho_.SetSalt(ctx->remote_parties_[pos].proof_salt_);
+    ok = bc_message_arr_[pos].dlog_proof_rho_.Verify(bc_message_arr_[pos].A_);
+    if (!ok) {
+        ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__,
+                           "Failed to verify the proof of knowledge of rho of party " + party_id);
         return false;
     }
 

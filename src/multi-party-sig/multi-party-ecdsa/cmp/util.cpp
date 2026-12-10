@@ -2,8 +2,6 @@
 #include "crypto-suites/crypto-encode/hex.h"
 #include "crypto-suites/crypto-curve/curve.h"
 #include "crypto-suites/crypto-paillier/pail.h"
-#include "crypto-suites/crypto-sss/polynomial.h"
-#include "crypto-suites/crypto-hash/sha256.h"
 #include "multi-party-sig/multi-party-ecdsa/cmp/minimal_sign_key.h"
 #include "multi-party-sig/multi-party-ecdsa/cmp/sign_key.h"
 #include "multi-party-sig/mpc-flow/common/sid_maker.h"
@@ -36,6 +34,33 @@ bool CheckIndexArr(const std::vector<BN> &share_index_arr, const BN &order){
         }
     }
     return true;
+}
+
+bool VerifyPublicShareAgainstCommitment(const std::map<std::string, CurvePoint> &map_party_id_X,
+                                        const std::vector<CurvePoint> &c,
+                                        uint32_t threshold,
+                                        const std::string &party_id,
+                                        const BN &index,
+                                        const Curve *curv) {
+    if (c.size() != threshold) return false;
+
+    const auto iter = map_party_id_X.find(party_id);
+    if (iter == map_party_id_X.end()) return false;
+
+    // All points must be on the curve `curv`.
+    const CurveType curve_type = curv->g.GetCurveType();
+    if (iter->second.GetCurveType() != curve_type) return false;
+    for (const auto &c_m : c) {
+        if (c_m.GetCurveType() != curve_type) return false;
+    }
+
+    CurvePoint expected_X(curve_type);  // identity element
+    BN index_pow(1);
+    for (const auto &c_m : c) {
+        expected_X += c_m * index_pow;
+        index_pow = (index_pow * index) % curv->n;
+    }
+    return iter->second == expected_X;
 }
 
 int find_party_id(std::string &party_id, const std::vector<std::string> &party_id_arr){
@@ -93,13 +118,61 @@ bool trim_sign_key(std::string &out_sign_key_base64, const std::string &in_sign_
 }
 
 bool prepare_data(safeheron::bignum::BN &N,
-                             safeheron::bignum::BN &s,
-                             safeheron::bignum::BN &t,
-                             safeheron::bignum::BN &p,
-                             safeheron::bignum::BN &q,
-                             safeheron::bignum::BN &alpha,
-                             safeheron::bignum::BN &beta) {
+                  safeheron::bignum::BN &s,
+                  safeheron::bignum::BN &t,
+                  safeheron::bignum::BN &p,
+                  safeheron::bignum::BN &q,
+                  safeheron::bignum::BN &alpha,
+                  safeheron::bignum::BN &beta) {
     safeheron::zkp::dln_proof::GenerateN_tilde(N, s, t, p, q, alpha, beta);
+    return true;
+}
+
+bool Ntilde_range_check(const safeheron::bignum::BN &N,
+                        const safeheron::bignum::BN &s,
+                        const safeheron::bignum::BN &t,
+                        const safeheron::bignum::BN &p,
+                        const safeheron::bignum::BN &q,
+                        const safeheron::bignum::BN &alpha,
+                        const safeheron::bignum::BN &beta) {
+    const uint32_t PRIME_BITS = 1024;
+    if (N <= 1 || N.BitLength() < 2046) {
+        return false;
+    }
+    if (s <= 1 || s >= N) {
+        return false;
+    }
+    if (t <= 1 || t >= N) {
+        return false;
+    }
+
+    if (!p.IsProbablyPrime() || !q.IsProbablyPrime()) {
+        return false;
+    }
+    safeheron::bignum::BN P = p * 2 + 1;
+    safeheron::bignum::BN Q = q * 2 + 1;
+    if (P.BitLength() < PRIME_BITS || Q.BitLength() < PRIME_BITS) {
+        return false;
+    }
+    if (!P.IsProbablyPrime() || !Q.IsProbablyPrime()) {
+        return false;
+    }
+    if (P * Q != N) {
+        return false;
+    }
+
+    if (alpha <= 1 || alpha >= N) {
+        return false;
+    }
+    if (beta <= 1 || beta >= N) {
+        return false;
+    }
+    if (alpha.InvM(p * q) != beta) {
+        return false;
+    }
+    if (s.PowM(alpha, N) != t) {
+        return false;
+    }
     return true;
 }
 

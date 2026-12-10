@@ -3,6 +3,7 @@
 //
 
 #include "multi-party-sig/mpc-flow/mpc-parallel-v2/mpc_round.h"
+#include <exception>
 #include <string>
 #include <vector>
 #include <cassert>
@@ -27,18 +28,35 @@ std::string MPCRound::make_error_msg(int error_code_, const std::string &file_na
 }
 
 bool MPCRound::InternalPushMessage(int &error_code, std::string &error_msg) {
-    assert(round_index_ == 0);
     bool ok = true;
-    ok = ComputeVerify();
-    if (!ok) {
+    if (round_index_ != 0) {
         error_code = 1;
-        error_msg = make_error_msg(1, __FILE__, __LINE__, __FUNCTION__, "ComputeVerify failed!");
+        error_msg = make_error_msg(1, __FILE__, __LINE__, __FUNCTION__, "Only round 0 runs without a message!");
         return false;
     }
-    ok = MakeMessage(out_p2p_message_arr_, out_broadcast_message_, out_des_arr_);
-    if (!ok) {
+    // An exception from a round is an error like any other: the context fails and takes no more messages.
+    try {
+        ok = ComputeVerify();
+        if (!ok) {
+            error_code = 1;
+            error_msg = make_error_msg(1, __FILE__, __LINE__, __FUNCTION__, "ComputeVerify failed!");
+            return false;
+        }
+        ok = MakeMessage(out_p2p_message_arr_, out_broadcast_message_, out_des_arr_);
+        if (!ok) {
+            error_code = 1;
+            error_msg = make_error_msg(1, __FILE__, __LINE__, __FUNCTION__, "MakeMessage failed!");
+            return false;
+        }
+    } catch (const std::exception &e) {
         error_code = 1;
-        error_msg = make_error_msg(1, __FILE__, __LINE__, __FUNCTION__, "MakeMessage failed!");
+        error_msg = make_error_msg(1, __FILE__, __LINE__, __FUNCTION__,
+                                   "Exception while computing round " + std::to_string(round_index_) + ": " + e.what());
+        return false;
+    } catch (...) {
+        error_code = 1;
+        error_msg = make_error_msg(1, __FILE__, __LINE__, __FUNCTION__,
+                                   "Exception while computing round " + std::to_string(round_index_) + ": unknown exception");
         return false;
     }
     is_finished_ = true;
@@ -46,13 +64,33 @@ bool MPCRound::InternalPushMessage(int &error_code, std::string &error_msg) {
 }
 
 bool MPCRound::InternalPushMessage(const std::string &p2p_msg, const std::string &bc_msg, int round_index, const std::string &party_id, int &error_code, std::string &error_msg) {
-    assert(round_index_ != 0);
     bool ok = true;
+    if (round_index_ == 0) {
+        error_code = 1;
+        error_msg = make_error_msg(1, __FILE__, __LINE__, __FUNCTION__,
+                                   "Round 0 takes no message, but got a message of round " +
+                                   std::to_string(round_index) + " from party " + party_id);
+        return false;
+    }
     if (round_index_ != (round_index + 1)) {
         char ch[100];
         snprintf(ch, 100, "Need message from round %d, but not round %d !", round_index_ - 1, round_index);
         error_code = 1;
         error_msg = make_error_msg(1, __FILE__, __LINE__, __FUNCTION__, ch);
+        return false;
+    }
+
+    // Each remote party sends one message per round.
+    if (received_party_id_set_.count(party_id) != 0) {
+        error_code = 1;
+        error_msg = make_error_msg(1, __FILE__, __LINE__, __FUNCTION__, "Duplicate message from party " + party_id);
+        return false;
+    }
+    if (is_finished_) {
+        error_code = 1;
+        error_msg = make_error_msg(1, __FILE__, __LINE__, __FUNCTION__,
+                                   "Unexpected message from party " + party_id +
+                                   ": the round has a message from every remote party");
         return false;
     }
 
@@ -69,32 +107,57 @@ bool MPCRound::InternalPushMessage(const std::string &p2p_msg, const std::string
         error_msg = make_error_msg(1, __FILE__, __LINE__, __FUNCTION__, "Failed to check in_message_type_!: ok = (in_message_type_ & MessageType::BROADCAST) &&  bc_msg.empty()");
         return false;
     }
-    ok = ParseMsg(p2p_msg, bc_msg, party_id);
-    if (!ok) {
-        error_code = 1;
-        error_msg = make_error_msg(1, __FILE__, __LINE__, __FUNCTION__, "ParseMsg failed!");
-        return false;
-    }
-    ok = ReceiveVerify(party_id);
-    if (!ok) {
-        error_code = 1;
-        error_msg = make_error_msg(1, __FILE__, __LINE__, __FUNCTION__, "ReceiveVerify failed!");
-        return false;
-    }
-    msg_count_++;
-
-    // If all messages were received.
-    if (msg_count_ == total_parties_ - 1) {
-        ok = ComputeVerify();
+    // An exception from a round is an error like any other: the context fails and takes no more messages.
+    try {
+        ok = ParseMsg(p2p_msg, bc_msg, party_id);
         if (!ok) {
             error_code = 1;
-            error_msg = make_error_msg(1, __FILE__, __LINE__, __FUNCTION__, "ComputeVerify failed!");
+            error_msg = make_error_msg(1, __FILE__, __LINE__, __FUNCTION__, "ParseMsg failed!");
             return false;
         }
-        ok = MakeMessage(out_p2p_message_arr_, out_broadcast_message_, out_des_arr_);
+        ok = ReceiveVerify(party_id);
         if (!ok) {
             error_code = 1;
-            error_msg = make_error_msg(1, __FILE__, __LINE__, __FUNCTION__, "MakeMessage failed!");
+            error_msg = make_error_msg(1, __FILE__, __LINE__, __FUNCTION__, "ReceiveVerify failed!");
+            return false;
+        }
+    } catch (const std::exception &e) {
+        error_code = 1;
+        error_msg = make_error_msg(1, __FILE__, __LINE__, __FUNCTION__,
+                                   "Exception while processing the message from party " + party_id + ": " + e.what());
+        return false;
+    } catch (...) {
+        error_code = 1;
+        error_msg = make_error_msg(1, __FILE__, __LINE__, __FUNCTION__,
+                                   "Exception while processing the message from party " + party_id + ": unknown exception");
+        return false;
+    }
+    received_party_id_set_.insert(party_id);
+
+    if (AllMessagesReceived()) {
+        // The computation uses the data of every party, so an exception here names the round, not a party.
+        try {
+            ok = ComputeVerify();
+            if (!ok) {
+                error_code = 1;
+                error_msg = make_error_msg(1, __FILE__, __LINE__, __FUNCTION__, "ComputeVerify failed!");
+                return false;
+            }
+            ok = MakeMessage(out_p2p_message_arr_, out_broadcast_message_, out_des_arr_);
+            if (!ok) {
+                error_code = 1;
+                error_msg = make_error_msg(1, __FILE__, __LINE__, __FUNCTION__, "MakeMessage failed!");
+                return false;
+            }
+        } catch (const std::exception &e) {
+            error_code = 1;
+            error_msg = make_error_msg(1, __FILE__, __LINE__, __FUNCTION__,
+                                       "Exception while computing round " + std::to_string(round_index_) + ": " + e.what());
+            return false;
+        } catch (...) {
+            error_code = 1;
+            error_msg = make_error_msg(1, __FILE__, __LINE__, __FUNCTION__,
+                                       "Exception while computing round " + std::to_string(round_index_) + ": unknown exception");
             return false;
         }
         is_finished_ = true;

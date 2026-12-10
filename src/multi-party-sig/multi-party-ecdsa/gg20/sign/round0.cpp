@@ -4,6 +4,7 @@
 #include "multi-party-sig/multi-party-ecdsa/gg18/sign/mta.h"
 #include "multi-party-sig/multi-party-ecdsa/gg20/sign/round0.h"
 #include "multi-party-sig/multi-party-ecdsa/gg20/sign/context.h"
+#include "multi-party-sig/multi-party-ecdsa/common/proof_salt.h"
 
 using std::string;
 using std::vector;
@@ -30,6 +31,12 @@ bool Round0::ComputeVerify() {
     Context *ctx = dynamic_cast<Context *>(this->get_mpc_context());
     const SignKey &sign_key = ctx->sign_key_;
     const Curve * curv = GetCurveParam(sign_key.X_.GetCurveType());
+
+    // Salts of the zero-knowledge proofs of the parties, bound to the session ID if it is set.
+    ctx->local_party_.proof_salt_ = MakeProofSalt(ctx->session_id_, sign_key.local_party_.party_id_);
+    for (size_t i = 0; i < ctx->remote_parties_.size(); ++i) {
+        ctx->remote_parties_[i].proof_salt_ = MakeProofSalt(ctx->session_id_, sign_key.remote_parties_[i].party_id_);
+    }
 
     // share index array
     vector<BN> share_index_arr;
@@ -74,6 +81,7 @@ bool Round0::ComputeVerify() {
                                              curv->n);
         zkp::pail::PailEncRangeWitness_V1 witness(ctx->local_party_.k_,
                                                 ctx->local_party_.r_for_pail_for_mta_msg_a_);
+        ctx->remote_parties_[i].alice_proof_.SetSalt(ctx->local_party_.proof_salt_);
         ctx->remote_parties_[i].alice_proof_.Prove(setup, statement, witness);
     }
     return true;

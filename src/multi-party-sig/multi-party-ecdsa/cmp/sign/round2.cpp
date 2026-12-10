@@ -107,6 +107,15 @@ bool Round2::ReceiveVerify(const std::string &party_id) {
         return false;
     }
 
+    // Check that Gamma_j is on the curve of this session.
+    ok = p2p_message_arr_[pos].Gamma_.GetCurveType() == ctx->GetCurrentCurveType();
+    if (!ok) {
+        ctx->Identify(party_id, ctx->get_cur_round());
+        ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__,
+                           "Point in message from party " + party_id + " is not on the curve of this session");
+        return false;
+    }
+
     // - setup of proof in MTA
     PailAffGroupEleRangeSetUp_V2 setup(sign_key.local_party_.N_,
                                        sign_key.local_party_.s_,
@@ -186,10 +195,6 @@ bool Round2::ReceiveVerify(const std::string &party_id) {
     }
 
     ctx->remote_parties_[pos].Gamma_ = p2p_message_arr_[pos].Gamma_;
-    ctx->remote_parties_[pos].recv_D_ij = p2p_message_arr_[pos].D_ij_;
-    ctx->remote_parties_[pos].recv_F_ij = p2p_message_arr_[pos].F_ij_;
-    ctx->remote_parties_[pos].recv_D_hat_ij = p2p_message_arr_[pos].D_hat_ij_;
-    ctx->remote_parties_[pos].recv_F_hat_ij = p2p_message_arr_[pos].F_hat_ij_;
 
     return true;
 }

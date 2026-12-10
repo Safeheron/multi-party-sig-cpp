@@ -60,6 +60,9 @@ public:
     safeheron::bignum::BN blind_factor_2_;
     safeheron::bignum::BN blind_factor_3_;
     safeheron::zkp::dlog::DLogProof_V2 dlog_proof_rho_;
+
+    // Salt of the zero-knowledge proofs that the party makes in this session, see MakeProofSalt().
+    std::string proof_salt_;
 };
 
 class RemoteTParty {
@@ -100,6 +103,9 @@ public:
     safeheron::curve::CurvePoint T_;
     safeheron::bignum::BN commitment_VA_;
     safeheron::bignum::BN commitment_UT_;
+
+    // Salt of the zero-knowledge proofs that the party makes in this session, see MakeProofSalt().
+    std::string proof_salt_;
 };
 
 }

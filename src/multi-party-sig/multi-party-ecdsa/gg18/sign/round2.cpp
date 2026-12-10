@@ -69,6 +69,7 @@ bool Round2::ReceiveVerify(const std::string &party_id) {
                                       p2p_message_arr_[pos].message_b_for_k_gamma_,
                                       sign_key.local_party_.pail_pub_,
                                       curv->n);
+    p2p_message_arr_[pos].bob_proof_1_.SetSalt(ctx->remote_parties_[pos].proof_salt_);
     bool ok = p2p_message_arr_[pos].bob_proof_1_.Verify(setup_1, statement_1);
     if (!ok) {
         ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__, "Failed to verify the 'bob_proof_1_'!");
@@ -83,6 +84,7 @@ bool Round2::ReceiveVerify(const std::string &party_id) {
                                       sign_key.local_party_.pail_pub_,
                                       sign_key.remote_parties_[pos].g_x_ * ctx->local_party_.l_arr_[pos],
                                       curv->n);
+    p2p_message_arr_[pos].bob_proof_2_.SetSalt(ctx->remote_parties_[pos].proof_salt_);
     ok = p2p_message_arr_[pos].bob_proof_2_.Verify(setup_2, statement_2);
     if (!ok) {
         ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__, "Failed to verify the 'bob_proof_2_'!");

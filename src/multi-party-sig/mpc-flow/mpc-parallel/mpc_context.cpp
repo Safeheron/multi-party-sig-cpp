@@ -28,9 +28,19 @@ void MPCContext::AddRound(MPCRound *round) {
 }
 
 bool MPCContext::PushMessage(const std::string &message, const std::string &party_id, int round_index_of_message) {
-    assert(IsOK() && !IsFinished());
-    if (IsCurRoundFinished()) current_round_++;
-    int error_code;
+    if (IsFinished()) {
+        PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__, "The context has finished and takes no more messages!");
+        return false;
+    }
+    if (!IsOK()) {
+        PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__, "The context has failed and takes no more messages!");
+        return false;
+    }
+    // Once the current round has a message from every remote party, move on only with a message for the next round,
+    // i.e. a message of the current round. Any other message goes to the current round, which rejects it.
+    if (IsCurRoundFinished() && round_index_of_message == current_round_) current_round_++;
+    // The internal call sets error_code on failure; 1 keeps the failure an error if a path leaves it unset.
+    int error_code = 1;
     std::string error_msg;
     bool ok = round_arr_[current_round_]->InternalPushMessage(message, round_index_of_message, party_id, error_code, error_msg);
     if (!ok) {
@@ -43,8 +53,16 @@ bool MPCContext::PushMessage(const std::string &message, const std::string &part
 }
 
 bool MPCContext::PushMessage() {
-    assert(current_round_ == 0);
-    int error_code;
+    if (!IsOK()) {
+        PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__, "The context has failed and takes no more messages!");
+        return false;
+    }
+    if (current_round_ != 0 || IsCurRoundFinished()) {
+        PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__, "Round 0 has already been run!");
+        return false;
+    }
+    // The internal call sets error_code on failure; 1 keeps the failure an error if a path leaves it unset.
+    int error_code = 1;
     std::string error_msg;
     bool ok = round_arr_[current_round_]->InternalPushMessage(error_code, error_msg);
     if (!ok) {
@@ -57,8 +75,12 @@ bool MPCContext::PushMessage() {
 }
 
 bool MPCContext::PopMessages(std::vector<std::string> &out_msg_arr, std::vector<std::string> &out_des_arr) {
-    assert(IsOK());
-    int error_code;
+    if (!IsOK()) {
+        PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__, "The context has failed!");
+        return false;
+    }
+    // The internal call sets error_code on failure; 1 keeps the failure an error if a path leaves it unset.
+    int error_code = 1;
     std::string error_msg;
     bool ok = round_arr_[current_round_]->InternalPopMessages(out_msg_arr, out_des_arr, error_code, error_msg);
     if (!ok) {

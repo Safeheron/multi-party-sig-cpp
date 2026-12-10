@@ -2,7 +2,9 @@ syntax = "proto3";
 
 package safeheron.proto.multi_party_ecdsa.gg20.sign;
 
+//import "commitment.proto";
 import "curve_point.proto";
+//import "paillier.proto";
 import "zkp.proto";
 
 message Round0BCMessage {

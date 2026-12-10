@@ -61,12 +61,14 @@ bool Round1::ComputeVerify() {
     Context *ctx = dynamic_cast<Context *>(this->get_mpc_context());
     SignKey &sign_key = ctx->sign_key_;
     // DLN Proof
+    ctx->local_party_.dln_proof_1_.SetSalt(ctx->local_party_.proof_salt_);
     ctx->local_party_.dln_proof_1_.Prove(sign_key.local_party_.N_tilde_,
                                         sign_key.local_party_.h1_,
                                         sign_key.local_party_.h2_,
                                         sign_key.local_party_.p_,
                                         sign_key.local_party_.q_,
                                         sign_key.local_party_.alpha_);
+    ctx->local_party_.dln_proof_2_.SetSalt(ctx->local_party_.proof_salt_);
     ctx->local_party_.dln_proof_2_.Prove(sign_key.local_party_.N_tilde_,
                                         sign_key.local_party_.h2_,
                                         sign_key.local_party_.h1_,

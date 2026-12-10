@@ -59,8 +59,15 @@ bool Round1::ReceiveVerify(const std::string &party_id) {
         return false;
     }
 
-    // save (index, V, rid)
-    minimal_sign_key.remote_parties_[pos].index_ = bc_message_arr_[pos].index_;
+    // Check the claimed index against the configured one, rather than taking it from the message.
+    ok = bc_message_arr_[pos].index_ == minimal_sign_key.remote_parties_[pos].index_;
+    if(!ok){
+        ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__,
+                           "Index in message does not match the configured index of party " + party_id);
+        return false;
+    }
+
+    // save V
     ctx->remote_parties_[pos].V_ = bc_message_arr_[pos].V_;
 
     return true;

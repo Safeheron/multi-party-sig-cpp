@@ -40,6 +40,19 @@ public:
     Context &operator=(const Context &ctx);
 
 public:
+    /**
+     * Binds the zero-knowledge proofs of the session to a session ID and to the party that makes each proof.
+     *
+     * Call it before the first PushMessage() and do not change it afterwards. In one execution of the protocol all
+     * parties set the same non-empty session ID, and each execution uses a different one. The binding works only if
+     * all parties set the session ID: if a party does not set it, or the parties set different ones, the protocol fails
+     * at the first proof that a party verifies.
+     *
+     * Without a session ID (not called, or called with an empty string) the proofs are made and verified as in earlier
+     * versions, which have no session ID.
+     */
+    void SetSessionID(const std::string &session_id) { session_id_ = session_id; }
+
     void BindAllRounds();
 
     static bool CreateContext(Context &ctx, const std::string &sign_key_base64, const safeheron::bignum::BN &m);
@@ -64,6 +77,9 @@ public:
     safeheron::bignum::BN r_;
     safeheron::bignum::BN s_;
     uint32_t v_;
+
+    // Session ID set by SetSessionID(); empty if the proofs are not bound to a session.
+    std::string session_id_;
 
 };
 

@@ -62,6 +62,16 @@ bool Round3::ReceiveVerify(const std::string &party_id) {
         return false;
     }
 
+    // Check that the points in the message are on the curve of this session.
+    const CurveType curve_type = ctx->GetCurrentCurveType();
+    ok = p2p_message_arr_[pos].pi_.A_.GetCurveType() == curve_type &&
+         p2p_message_arr_[pos].psi_ij_.A_.GetCurveType() == curve_type;
+    if (!ok) {
+        ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__,
+                           "Point in message from party " + party_id + " is not on the curve of this session");
+        return false;
+    }
+
     const BN &p = sign_key.local_party_.p_;
     const BN &q = sign_key.local_party_.q_;
     const BN N = p * q;
@@ -69,7 +79,7 @@ bool Round3::ReceiveVerify(const std::string &party_id) {
     const BN mu = lambda.InvM(N);
     safeheron::pail::PailPrivKey pail_priv(lambda, mu, N);
     BN x = pail_priv.Decrypt(p2p_message_arr_[pos].C_);
-    x = x % q;
+    x = x % curv->n;
     CurvePoint X = curv->g * x;
     CurvePoint expected_X = ctx->remote_parties_[pos].map_party_id_X_[sign_key.local_party_.party_id_];
     ok = (X == expected_X);
@@ -201,7 +211,7 @@ bool Round3::ComputeVerify() {
     share_index_arr.push_back(sign_key.local_party_.index_);
 
     vector<BN> l_arr;
-    Polynomial::GetLArray(l_arr, BN::ZERO, share_index_arr, curv->n);
+    Polynomial::GetLArray(l_arr, BN(0), share_index_arr, curv->n);
 
     CurvePoint X = sign_key.local_party_.X_ * l_arr.back();
     for(size_t i = 0; i < sign_key.remote_parties_.size(); ++i) {

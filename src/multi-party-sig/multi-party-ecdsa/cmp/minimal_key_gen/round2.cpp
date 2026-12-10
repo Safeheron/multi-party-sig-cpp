@@ -79,6 +79,31 @@ bool Round2::ReceiveVerify(const std::string &party_id) {
         return false;
     }
 
+    // Check the claimed index against the configured one, rather than taking it from the message.
+    ok = bc_message_arr_[pos].index_ == minimal_sign_key.remote_parties_[pos].index_;
+    if(!ok){
+        ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__,
+                           "Index in message does not match the configured index of party " + party_id);
+        return false;
+    }
+
+    // Check that every point in the message is on the curve of this session.
+    const CurveType curve_type = ctx->GetCurrentCurveType();
+    ok = bc_message_arr_[pos].X_.GetCurveType() == curve_type &&
+         bc_message_arr_[pos].A_.GetCurveType() == curve_type &&
+         bc_message_arr_[pos].B_.GetCurveType() == curve_type;
+    for (const auto &c_m : bc_message_arr_[pos].c_) {
+        ok = ok && c_m.GetCurveType() == curve_type;
+    }
+    for (const auto &item : bc_message_arr_[pos].map_party_id_X_) {
+        ok = ok && item.second.GetCurveType() == curve_type;
+    }
+    if(!ok){
+        ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__,
+                           "Point in message from party " + party_id + " is not on the curve of this session");
+        return false;
+    }
+
     // Check V_j == H(sid, j, rid_j, X_j, A_j, B_j, {c_j = g * f_j}, {X_j}, u_j)
     uint8_t digest[CSafeHash256::OUTPUT_SIZE];
     CSafeHash256 sha256;
@@ -135,7 +160,7 @@ bool Round2::ReceiveVerify(const std::string &party_id) {
 
     // check x_ij according to Feldman Commitment
     ok = safeheron::sss::vsss::VerifyShare(bc_message_arr_[pos].c_,
-                                           minimal_sign_key.threshold_,
+                                                     minimal_sign_key.threshold_,
                                                      minimal_sign_key.local_party_.index_,
                                                      p2p_message_arr_[pos].x_ij_,
                                                      curv->g,
@@ -147,9 +172,10 @@ bool Round2::ReceiveVerify(const std::string &party_id) {
     }
 
     iter = bc_message_arr_[pos].map_party_id_X_.find(minimal_sign_key.local_party_.party_id_);
-    if(iter == ctx->remote_parties_[pos].map_party_id_X_.end()){
+    if(iter == bc_message_arr_[pos].map_party_id_X_.end()){
         ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__,
-                           "invalid party_id : iter = ctx->local_party_.map_party_id_X_.find(minimal_sign_key.remote_parties_[pos].party_id_)");
+                           "invalid party_id: map_party_id_X_ from party " + party_id +
+                           " has no public share of the local party " + minimal_sign_key.local_party_.party_id_);
         return false;
     }
 
@@ -160,8 +186,30 @@ bool Round2::ReceiveVerify(const std::string &party_id) {
         return false;
     }
 
-    // save index
-    minimal_sign_key.remote_parties_[pos].index_ = bc_message_arr_[pos].index_;
+    // Check X_j is bound to the constant term of the Feldman commitment.
+    // VerifyShare has ensured c_.size() == threshold, so c_[0] exists.
+    ok = bc_message_arr_[pos].c_[0] == bc_message_arr_[pos].X_;
+    if(!ok){
+        ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__,
+                           "Feldman commitment from party " + party_id + " is not bound to its X: c_[0] != X_");
+        return false;
+    }
+
+    // Check the public shares of the remote parties (the sender included) against the Feldman
+    // commitment, rather than trusting the claimed map: X_jk == Sum_m{c_m * index_k^m}
+    // The local party's entry is already bound to g * x_ij above, and x_ij to the commitment by VerifyShare.
+    for (const auto &remote_party : minimal_sign_key.remote_parties_) {
+        ok = VerifyPublicShareAgainstCommitment(bc_message_arr_[pos].map_party_id_X_, bc_message_arr_[pos].c_,
+                                                minimal_sign_key.threshold_,
+                                                remote_party.party_id_, remote_party.index_, curv);
+        if(!ok){
+            ctx->PushErrorCode(1, __FILE__, __LINE__, __FUNCTION__,
+                               "Missing or inconsistent public share of party " + remote_party.party_id_ +
+                               " in map_party_id_X_ from party " + party_id + ": X_jk != Sum_m{c_m * index_k^m}");
+            return false;
+        }
+    }
+
     // save rid
     ctx->remote_parties_[pos].rid_ = bc_message_arr_[pos].rid_;
     // save X
